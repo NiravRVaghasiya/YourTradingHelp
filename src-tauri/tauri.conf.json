@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TradeOS",
+  "version": "0.5.0",
+  "identifier": "dev.tradeos.desktop",
+  "build": { "frontendDist": "../web/dist" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "appimage", "deb"],
+    "resources": { "binaries/tradeos-engine": "tradeos-engine" },
+    "windows": { "nsis": { "installMode": "currentUser" } },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "REPLACE_WITH_THE_UPDATER_PUBLIC_KEY (tauri signer generate); an update without a valid signature is rejected",
+      "endpoints": ["https://github.com/OWNER/tradeos/releases/latest/download/latest.json"]
+    }
+  }
+}

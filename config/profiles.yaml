@@ -1,0 +1,102 @@
+# Trading profiles (spec section 6.9). Week 1 ships the two active defaults with the
+# strategies that exist so far (1 sma_cross, 2 macd_cross, 3 donchian). Remaining strategy keys
+# from the spec's table are added as each strategy lands.
+profiles:
+  swing_equity:
+    style: swing
+    asset_class: equity
+    timeframe: 1d
+    htf: [1w]
+    session: XNYS
+    indicator_packs: [core, pro, underrated, community, swing, equity]
+    strategies: ["sma_cross@20_50", "macd_cross@12_26_9", "donchian@20", "supertrend@10_3", "rsi_extreme@14_30_70", "bollinger_bounce@20_2", "zscore_revert@20", "roc@20", "atr_breakout@14_2", "keltner_squeeze@20", "lgbm_direction@h1", "vcp_pocket_pivot", "pead@20"]
+    cost_model: equity
+    periods_per_year: 252
+    watchlist: [SPY, AAPL, NVDA, MSFT]
+  position_etf:
+    style: position
+    asset_class: etf_index
+    timeframe: 1d
+    htf: [1w, 1M]
+    session: XNYS
+    indicator_packs: [core, pro, position, breadth]
+    strategies: ["sma_cross@20_50", "tsmom_12_1", "ewmac@carver", "faber_10m", "dual_momentum@12_0.2", "turn_of_month"]
+    cost_model: equity
+    periods_per_year: 252
+    watchlist: [SPY, QQQ]
+  position_equity:
+    style: position
+    asset_class: equity
+    timeframe: 1d
+    htf: [1w]
+    session: XNYS
+    indicator_packs: [core, pro, underrated, position, equity]
+    strategies: ["tsmom_12_1", "high52", "trend_template", "dual_momentum@12_0.2", "weinstein_stage2"]   # spec: 9, 19, 20, 27, 28
+    cost_model: equity
+    watchlist: [AAPL, NVDA, MSFT]
+  swing_fx:
+    style: swing
+    asset_class: fx
+    timeframe: 4h
+    htf: [1d, 1w]
+    session: fx_24x5
+    indicator_packs: [core, pro, swing, fx]
+    # spec: 1-4, 14, 15, 25, 33. The daily-designed parameters are
+    # multiplied by 6 (six 4h bars per FX day) so the look-backs keep their length in days (6.2.6).
+    strategies: ["sma_cross@120_300", "macd_cross@72_156_54", "donchian@120", "supertrend@60_3", "ewmac@carver", "kama_er", "fx_carry_trend@96_384_0.5", "cot_extreme@96_384"]
+    cost_model: fx
+    watchlist: [EURUSD, GBPUSD]
+  swing_crypto:
+    style: swing
+    asset_class: crypto
+    timeframe: 4h
+    htf: [1d]
+    session: crypto_24x7
+    indicator_packs: [core, pro, swing, crypto]
+    strategies: ["sma_cross@120_300", "macd_cross@72_156_54", "donchian@120", "supertrend@60_3", "ewmac@carver", "kama_er", "avwap_reclaim", "funding_contrarian"]   # spec: 1-4, 14, 15, 18, 31
+    cost_model: crypto
+    watchlist: [BTC-USD, ETH-USD]
+  swing_commodity:
+    style: swing
+    asset_class: commodity
+    timeframe: 1d
+    htf: [1w]
+    session: cme_globex
+    indicator_packs: [core, pro, swing, commodity]
+    strategies: ["sma_cross@20_50", "macd_cross@12_26_9", "donchian@20", "supertrend@10_3", "tsmom_12_1", "ewmac@carver", "cot_extreme"]   # spec: 1-4, 9, 14, 33
+    cost_model: cfd
+    watchlist: [GOLD]
+
+  day_equity:
+    style: day
+    asset_class: etf_index          # spec: US stocks and indices; strategy 23 trades index ETFs only
+    timeframe: 5m
+    htf: [15m, 1d]
+    session: XNYS
+    indicator_packs: [core, intraday, equity]
+    strategies: ["orb@15", "vwap_revert@2sd", "intraday_momentum"]
+    cost_model: equity_intraday
+    eod_flat: true
+    watchlist: [SPY, QQQ]
+  day_fx:
+    style: day
+    asset_class: fx
+    timeframe: 15m
+    htf: [1h, 1d]
+    session: fx_24x5
+    indicator_packs: [core, intraday, fx]
+    strategies: ["vwap_revert@2sd", "session_breakout"]
+    cost_model: fx_intraday
+    eod_flat: true                  # flat at the New York close (17:00), the FX daily close
+    watchlist: [EURUSD, GBPUSD]
+  day_crypto:
+    style: day
+    asset_class: crypto
+    timeframe: 15m
+    htf: [1h, 4h]
+    session: crypto_24x7
+    indicator_packs: [core, intraday, crypto]
+    strategies: ["vwap_revert@2sd", "session_breakout"]   # UTC sessions
+    cost_model: crypto_intraday
+    eod_flat: true                  # flat at 00:00 UTC
+    watchlist: [BTC-USD, ETH-USD]

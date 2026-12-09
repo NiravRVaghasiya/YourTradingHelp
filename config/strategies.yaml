@@ -1,0 +1,5 @@
+# Per-strategy parameters and enabled flag (spec section 6.3).
+strategies:
+  sma_cross: { enabled: true, param_sets: [{ fast: 20, slow: 50 }, { fast: 50, slow: 200 }] }
+  macd_cross: { enabled: true, param_sets: [{ fast: 12, slow: 26, signal: 9 }] }
+  donchian: { enabled: true, param_sets: [{ entry: 20, exit: 10 }] }

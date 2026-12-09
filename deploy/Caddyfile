@@ -1,0 +1,24 @@
+# Hosted mode reverse proxy (spec 8.6). Not run on the build host (no Caddy, no Docker).
+# Caddy gets and renews the HTTPS certificate for {$DOMAIN} by itself.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# the engine port is never published; these three prefixes are proxied to it
+	@engine path /api/* /health /ws
+	reverse_proxy @engine engine:8000
+
+	# everything else is the built web app (same build as the desktop app)
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

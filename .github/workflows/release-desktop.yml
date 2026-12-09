@@ -1,0 +1,70 @@
+# Desktop installers on a tag (spec 8.5). NEVER RUN: the repo has no remote, so no workflow has
+# executed. Signing steps run only when the certificate secrets exist. Needs the repo owner to set:
+# TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD), and optionally WINDOWS_CERT_* and APPLE_* secrets.
+name: release-desktop
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, bundle: nsis }
+          - { os: macos-latest, target: aarch64-apple-darwin, bundle: dmg }
+          - { os: macos-13, target: x86_64-apple-darwin, bundle: dmg }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundle: "appimage,deb" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libsecret-1-dev
+      - name: Build the web app
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Build the engine sidecar (PyInstaller, no torch)
+        shell: bash
+        run: |
+          python -m pip install -e ".[desktop]"
+          pyinstaller deploy/tradeos-engine.spec --noconfirm
+          mkdir -p src-tauri/binaries
+          cp -r dist/tradeos-engine src-tauri/binaries/tradeos-engine
+      - name: Build the installer
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Authenticode / Developer ID signing and notarization run only when these are set
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: TradeOS ${{ github.ref_name }}
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-') || startsWith(github.ref_name, 'v0.') }}
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
+      - name: Smoke test the sidecar contract on this OS
+        shell: bash
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest tests/integration/test_desktop_smoke.py -o addopts="" -q
+      - name: SHA-256 checksums
+        shell: bash
+        run: find src-tauri/target -path "*bundle*" -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.AppImage" -o -name "*.deb" \) -exec sha256sum {} \; | tee checksums-${{ matrix.target }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checksums-${{ matrix.target }}
+          path: checksums-${{ matrix.target }}.txt

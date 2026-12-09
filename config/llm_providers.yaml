@@ -1,0 +1,57 @@
+# Provider presets (spec section 6.8.6). Base URLs, model lists, free tiers and prices change:
+# these are defaults to check, not facts. Keys are read from the environment (never written
+# here): key_env names the variable. `local: true` marks a runtime on this machine (kept when
+# llm.local_only is on). `structured` lists the structured-output modes the preset's models are
+# expected to support, best first (json_schema, tool_call, json_mode); plain text is always the
+# last resort. Prices are USD per million tokens and are optional: `prices: {model: [in, out]}`.
+presets:
+  # --- model labs ---
+  openai: { group: lab, protocol: openai, base_url: "https://api.openai.com/v1", key_env: OPENAI_API_KEY, structured: [json_schema, tool_call, json_mode], seed: true }
+  anthropic: { group: lab, protocol: anthropic, base_url: "https://api.anthropic.com", key_env: ANTHROPIC_API_KEY, structured: [tool_call] }
+  gemini: { group: lab, protocol: gemini, base_url: "https://generativelanguage.googleapis.com", key_env: GEMINI_API_KEY, structured: [json_schema, json_mode], seed: true }
+  mistral: { group: lab, protocol: openai, base_url: "https://api.mistral.ai/v1", key_env: MISTRAL_API_KEY, structured: [json_schema, tool_call, json_mode], eu: true }
+  deepseek: { group: lab, protocol: openai, base_url: "https://api.deepseek.com/v1", key_env: DEEPSEEK_API_KEY, structured: [tool_call, json_mode] }
+  xai: { group: lab, protocol: openai, base_url: "https://api.x.ai/v1", key_env: XAI_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  cohere: { group: lab, protocol: openai, base_url: "https://api.cohere.ai/compatibility/v1", key_env: COHERE_API_KEY, structured: [tool_call, json_mode] }
+  qwen: { group: lab, protocol: openai, base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", key_env: DASHSCOPE_API_KEY, structured: [tool_call, json_mode] }
+  moonshot: { group: lab, protocol: openai, base_url: "https://api.moonshot.ai/v1", key_env: MOONSHOT_API_KEY, structured: [tool_call, json_mode] }
+  zhipu: { group: lab, protocol: openai, base_url: "https://open.bigmodel.cn/api/paas/v4", key_env: ZHIPU_API_KEY, structured: [tool_call, json_mode] }
+  perplexity: { group: lab, protocol: openai, base_url: "https://api.perplexity.ai", key_env: PERPLEXITY_API_KEY, structured: [json_mode] }
+  # --- fast inference platforms ---
+  groq: { group: inference, protocol: openai, base_url: "https://api.groq.com/openai/v1", key_env: GROQ_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  cerebras: { group: inference, protocol: openai, base_url: "https://api.cerebras.ai/v1", key_env: CEREBRAS_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  sambanova: { group: inference, protocol: openai, base_url: "https://api.sambanova.ai/v1", key_env: SAMBANOVA_API_KEY, structured: [tool_call, json_mode] }
+  together: { group: inference, protocol: openai, base_url: "https://api.together.xyz/v1", key_env: TOGETHER_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  fireworks: { group: inference, protocol: openai, base_url: "https://api.fireworks.ai/inference/v1", key_env: FIREWORKS_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  deepinfra: { group: inference, protocol: openai, base_url: "https://api.deepinfra.com/v1/openai", key_env: DEEPINFRA_API_KEY, structured: [tool_call, json_mode] }
+  novita: { group: inference, protocol: openai, base_url: "https://api.novita.ai/v3/openai", key_env: NOVITA_API_KEY, structured: [tool_call, json_mode] }
+  hyperbolic: { group: inference, protocol: openai, base_url: "https://api.hyperbolic.xyz/v1", key_env: HYPERBOLIC_API_KEY, structured: [json_mode] }
+  nebius: { group: inference, protocol: openai, base_url: "https://api.studio.nebius.com/v1", key_env: NEBIUS_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  # --- aggregators and gateways ---
+  openrouter: { group: gateway, protocol: openai, base_url: "https://openrouter.ai/api/v1", key_env: OPENROUTER_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  huggingface: { group: gateway, protocol: openai, base_url: "https://router.huggingface.co/v1", key_env: HF_TOKEN, structured: [tool_call, json_mode] }
+  github_models: { group: gateway, protocol: openai, base_url: "https://models.github.ai/inference", key_env: GITHUB_TOKEN, structured: [tool_call, json_mode] }
+  nvidia_nim: { group: gateway, protocol: openai, base_url: "https://integrate.api.nvidia.com/v1", key_env: NVIDIA_API_KEY, structured: [tool_call, json_mode] }
+  litellm_proxy: { group: gateway, protocol: openai, base_url: "http://localhost:4000/v1", key_env: LITELLM_API_KEY, structured: [tool_call, json_mode], local: true }
+  # --- cloud platforms ---
+  bedrock: { group: cloud, protocol: bedrock, key_env: null, structured: [tool_call] }
+  azure_openai: { group: cloud, protocol: azure, key_env: AZURE_OPENAI_API_KEY, structured: [json_schema, tool_call, json_mode] }
+  # --- EU-hosted ---
+  scaleway: { group: eu, protocol: openai, base_url: "https://api.scaleway.ai/v1", key_env: SCALEWAY_API_KEY, structured: [tool_call, json_mode], eu: true }
+  ovhcloud: { group: eu, protocol: openai, base_url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", key_env: OVH_AI_ENDPOINTS_ACCESS_TOKEN, structured: [tool_call, json_mode], eu: true }
+  ionos: { group: eu, protocol: openai, base_url: "https://openai.inference.de-txl.ionos.com/v1", key_env: IONOS_API_KEY, structured: [tool_call, json_mode], eu: true }
+  # --- local runtimes (no key, nothing leaves the machine; the default port may clash with the engine's 8000, e.g. vLLM) ---
+  ollama: { group: local, protocol: openai, base_url: "http://localhost:11434/v1", key_env: null, structured: [json_schema, tool_call, json_mode], local: true }
+  lm_studio: { group: local, protocol: openai, base_url: "http://localhost:1234/v1", key_env: null, structured: [json_schema, json_mode], local: true }
+  vllm: { group: local, protocol: openai, base_url: "http://localhost:8001/v1", key_env: null, structured: [json_schema, tool_call, json_mode], local: true }
+  llama_cpp: { group: local, protocol: openai, base_url: "http://localhost:8080/v1", key_env: null, structured: [json_schema, json_mode], local: true }
+  sglang: { group: local, protocol: openai, base_url: "http://localhost:30000/v1", key_env: null, structured: [json_schema, json_mode], local: true }
+  tgi: { group: local, protocol: openai, base_url: "http://localhost:8080/v1", key_env: null, structured: [tool_call, json_mode], local: true }
+  localai: { group: local, protocol: openai, base_url: "http://localhost:8080/v1", key_env: null, structured: [json_mode], local: true }
+  jan: { group: local, protocol: openai, base_url: "http://localhost:1337/v1", key_env: null, structured: [json_mode], local: true }
+  koboldcpp: { group: local, protocol: openai, base_url: "http://localhost:5001/v1", key_env: null, structured: [json_mode], local: true }
+  text_generation_webui: { group: local, protocol: openai, base_url: "http://localhost:5000/v1", key_env: null, structured: [json_mode], local: true }
+  mlx: { group: local, protocol: openai, base_url: "http://localhost:8080/v1", key_env: null, structured: [json_mode], local: true }
+  # --- custom and built-in ---
+  custom_openai: { group: custom, protocol: openai, key_env: null, structured: [json_mode] }
+  demo: { group: builtin, protocol: demo, key_env: null, structured: [json_schema], local: true }

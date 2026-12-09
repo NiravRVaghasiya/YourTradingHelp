@@ -1,0 +1,11 @@
+﻿demo: generating 4 synthetic series (10 years each), no network
+scan c2bb22188233d9fc  profile=swing_equity  bar close 2026-12-04 21:00 UTC
+symbol   action    score   conf  regime     votes (BUY/HOLD/SELL)
+AAPL     HOLD       0.07   0.02  TREND_UP   4/1/6
+MSFT     HOLD      -0.01   0.01  RANGE      5/1/5
+NVDA     HOLD       0.24   0.13  HIGH_VOL   4/0/7
+SPY      SELL      -0.38   0.38  TREND_DOWN 0/0/11
+first scan of this profile: silent baseline, no change alerts
+
+backtest SPY sma_cross@20_50 (full, validation, oos slices): CAGR -0.52% vs buy-and-hold -16.15%, Sharpe -0.37 vs -0.58, 21 trades
+synthetic data: results say nothing about real markets. Educational research tool, paper only.

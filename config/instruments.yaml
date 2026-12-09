@@ -1,0 +1,24 @@
+# Per-symbol instrument data (spec section 4 and 6.1). Check broker-specific values
+# (spreads, swaps, fees) against your own account before trusting them.
+# calendar: xnys | fx | crypto | cme_globex
+# spread:        typical full spread in PRICE units (half is paid on each side)
+# swap_long / swap_short (FX): pips per night per unit of pip value, paid (negative) or received
+#                (positive) for each 17:00 New York rollover a position is held, tripled on Wednesday
+# financing (CFD): annual rate charged on notional for each calendar day a position is held
+# maker_bps / taker_bps / perpetual / funding_8h (crypto): fee tiers; a perpetual pays
+#                funding_8h (a fraction of notional, positive = longs pay) every 8 hours
+# borrow_bps_annual (stocks, ETFs): borrow cost of a short, used from Week 8
+# FX P&L is kept in the quote currency, so only pairs quoted in USD are shipped (no conversion yet).
+instruments:
+  - { symbol: SPY,     asset_class: etf_index, calendar: xnys,   tick_size: 0.01, contract_size: 1, spread: 0.01, currency: USD, borrow_bps_annual: 50 }
+  - { symbol: QQQ,     asset_class: etf_index, calendar: xnys,   tick_size: 0.01, contract_size: 1, spread: 0.01, currency: USD, borrow_bps_annual: 50 }
+  - { symbol: AAPL,    asset_class: equity,    calendar: xnys,   tick_size: 0.01, contract_size: 1, spread: 0.01, currency: USD, borrow_bps_annual: 50 }
+  - { symbol: NVDA,    asset_class: equity,    calendar: xnys,   tick_size: 0.01, contract_size: 1, spread: 0.01, currency: USD, borrow_bps_annual: 50 }
+  - { symbol: MSFT,    asset_class: equity,    calendar: xnys,   tick_size: 0.01, contract_size: 1, spread: 0.01, currency: USD, borrow_bps_annual: 50 }
+  - { symbol: BTC-USD, asset_class: crypto,    calendar: crypto, tick_size: 0.01, contract_size: 1, spread: 1.0,  currency: USD, maker_bps: 2, taker_bps: 5, perpetual: false, funding_8h: 0.0001 }
+  - { symbol: ETH-USD, asset_class: crypto,    calendar: crypto, tick_size: 0.01, contract_size: 1, spread: 0.1,  currency: USD, maker_bps: 2, taker_bps: 5, perpetual: false, funding_8h: 0.0001 }
+  - { symbol: EURUSD,  asset_class: fx,        calendar: fx,     tick_size: 0.00001, pip_size: 0.0001, contract_size: 100000, spread: 0.00010, swap_long: -0.5, swap_short: 0.2, currency: USD }
+  - { symbol: GBPUSD,  asset_class: fx,        calendar: fx,     tick_size: 0.00001, pip_size: 0.0001, contract_size: 100000, spread: 0.00012, swap_long: -0.4, swap_short: 0.1, currency: USD }
+  - { symbol: AUDUSD,  asset_class: fx,        calendar: fx,     tick_size: 0.00001, pip_size: 0.0001, contract_size: 100000, spread: 0.00012, swap_long: -0.2, swap_short: -0.1, currency: USD }
+  - { symbol: NZDUSD,  asset_class: fx,        calendar: fx,     tick_size: 0.00001, pip_size: 0.0001, contract_size: 100000, spread: 0.00015, swap_long: -0.2, swap_short: -0.1, currency: USD }
+  - { symbol: GOLD,    asset_class: commodity, calendar: cme_globex, tick_size: 0.01, contract_size: 100, spread: 0.30, financing: 0.05, currency: USD }

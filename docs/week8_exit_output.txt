@@ -1,0 +1,48 @@
+Leaderboard statistics, SPY, swing_equity (synthetic random walk, 12 configurations)
+strategy                  CI low CI high    DSR    PBO trials  badge
+atr_breakout@14_2          -0.87    1.06   0.04   0.28     12  insufficient evidence
+bollinger_bounce@20_2      -1.04    1.06   0.04   0.28     12  insufficient evidence
+donchian@20                -1.16    0.83   0.01   0.28     12  insufficient evidence
+donchian@55                -0.80    1.00   0.04   0.28     12  insufficient evidence
+macd_cross@12_26_9         -1.53    0.57   0.00   0.28     12  not robust
+roc@20                     -1.17    0.77   0.01   0.28     12  not robust
+rsi_extreme@14_30_70       -1.20    0.26   0.00   0.28     12  insufficient evidence
+sma_cross@10_30            -0.94    1.45   0.08   0.28     12  insufficient evidence
+sma_cross@20_50            -1.13    1.08   0.02   0.28     12  insufficient evidence
+sma_cross@30_90            -1.16    1.21   0.07   0.28     12  insufficient evidence
+supertrend@10_3            -0.61    1.36   0.12   0.28     12  insufficient evidence
+zscore_revert@20           -1.44    0.45   0.00   0.28     12  insufficient evidence
+robust: 0 of 12
+
+$ tradeos portfolio backtest --profile swing_equity
+portfolio backtest  profile=swing_equity  symbols=SPY,AAPL,NVDA,MSFT  allocation=risk_parity  split=2022-12-06
+slice                    cagr           sharpe     max_drawdown          ann_vol         turnover   benchmark_cagr benchmark_sharpe
+full                    0.008            0.416           -0.045            0.021            3.800            0.040            0.369
+validation              0.017            0.835           -0.025            0.020            3.514            0.000            0.064
+oos                     0.000            0.024           -0.045            0.021            4.071            0.082            0.637
+avg gross 0.05  avg net 0.05  effective bets 1.09  largest cluster 0.20
+caps respected: yes (0 of 2007 plans break a cap; gross<=1.0, net<=1.0, position<=0.2, cluster<=0.4)
+(exit 0)
+
+$ tradeos regime compare --profile swing_equity
+regime compare  profile=swing_equity  (validation slice only, D12)
+symbol     bars  rules SR  rules DD   HMM SR   HMM DD
+SPY        1003      0.30     -1.2%     0.00     0.0%
+AAPL       1003      0.29     -2.3%     0.43    -0.8%
+NVDA       1003      0.00     -2.2%     0.35    -1.3%
+MSFT       1003      0.44     -1.1%     0.31    -1.4%
+winner: hmm  (HMM mean Sharpe 0.27 > rules 0.26 and worst drawdown -1.4% >= -2.3%)
+(exit 0)
+
+$ tradeos pairs screen --profile swing_equity
+note: profile swing_equity does not allow shorts; pairs (34) cannot trade there
+pair            status       coint p   ADF p  half-life   corr   beta
+SPY/AAPL        suspended      0.500   0.100       15.9   0.07  -0.11
+SPY/NVDA        suspended      0.500   0.100       15.9  -0.10   0.16
+SPY/MSFT        suspended      0.500   0.100       13.8   0.01  -0.27
+AAPL/NVDA       suspended      0.500   0.500       27.0  -0.03  -0.01
+AAPL/MSFT       suspended      0.500   0.100       13.8   0.04   0.58
+NVDA/MSFT       suspended      0.500   0.100       17.9   0.05  -0.25
+0 of 6 candidates pass (each candidate counts as a trial)
+(exit 0)
+

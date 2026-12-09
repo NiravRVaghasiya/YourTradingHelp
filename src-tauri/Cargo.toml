@@ -1,0 +1,21 @@
+# NOT COMPILED on the build host (no MSVC linker). The versions resolve on crates.io: see Cargo.lock
+# (tauri 2.13.0, keyring 3.6.3).
+[package]
+name = "tradeos-desktop"
+version = "0.5.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-autostart = "2"
+serde_json = "1"
+getrandom = "0.2"
+keyring = "3"
+ureq = "2"

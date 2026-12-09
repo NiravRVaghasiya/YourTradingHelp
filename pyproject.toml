@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradeos"
+version = "0.5.0"
+description = "TradeOS: plugin-based signal operating system (educational research tool, paper-only)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb>=1.0",
+  "pydantic>=2.6",
+  "pandas>=2.2,<3",
+  "numpy>=1.26",
+  "pyyaml>=6.0",
+  "typer>=0.12",
+  "exchange_calendars>=4.5",
+  "tzdata",
+  "scipy>=1.11",
+  "lightgbm>=4.3",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "websockets>=12",
+]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.27", "pytest>=8", "hypothesis>=6.100", "ruff>=0.5", "mypy>=1.10", "pandas-stubs", "types-PyYAML"]
+yahoo = ["yfinance>=0.2.40"]
+ccxt = ["ccxt>=4"]
+desktop = ["keyring>=24", "pyinstaller>=6"]
+
+[project.scripts]
+tradeos = "tradeos.cli:app"
+tradeos-engine = "tradeos.engine_main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tradeos = ["agents/prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["slow: slower property tests"]
+filterwarnings = ["ignore::DeprecationWarning:exchange_calendars.*", "ignore:The .generic. unit for NumPy timedelta:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["E501", "E741"]
+
+[tool.mypy]
+python_version = "3.11"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tradeos.core.*"
+strict = true
+
+[tool.ruff.lint.per-file-ignores]
+"src/tradeos/api/main.py" = ["B008"]  # FastAPI Depends/Query defaults
+"src/tradeos/api/routes_agents.py" = ["B008"]
