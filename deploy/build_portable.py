@@ -47,6 +47,7 @@ def main() -> None:
     out.mkdir(parents=True)
     shutil.copy2(release / "yourtradinghelp-desktop.exe", out / "YourTradingHelp.exe")
     shutil.copytree(sidecar, out / "yourtradinghelp-engine")
+    shutil.copy2(ROOT / "LICENSE", out / "LICENSE.txt")
     ver = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))[
         "version"
     ]

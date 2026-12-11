@@ -132,3 +132,7 @@ cd web; npm run typecheck; npm run lint; npm test
 
 Design decisions and departures from the original spec are in [docs/DEVIATIONS.md](docs/DEVIATIONS.md);
 release steps are in [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
