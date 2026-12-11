@@ -71,6 +71,9 @@ def make_private(path: Path) -> None:
         # qualified: a bare user name can resolve to a same-named computer account instead
         dom = os.environ.get("USERDOMAIN")
         user = f"{dom}\\{getpass.getuser()}" if dom else getpass.getuser()
+        # /reset drops explicit entries (e.g. SYSTEM, Administrators from the creator's
+        # default ACL), which /inheritance:r alone keeps
+        subprocess.run(["icacls", str(path), "/reset"], check=False, capture_output=True)
         subprocess.run(
             ["icacls", str(path), "/inheritance:r", "/grant:r", f"{user}:F"],
             check=False, capture_output=True,
