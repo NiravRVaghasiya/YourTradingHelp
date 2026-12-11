@@ -11,11 +11,11 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_bars
-from tradeos.core.config import load_config
-from tradeos.data import market_context as mc
-from tradeos.data.indicator_context import build_context, load_series
-from tradeos.data.store import Store
-from tradeos.profiles.loader import load_profiles
+from yourtradinghelp.core.config import load_config
+from yourtradinghelp.data import market_context as mc
+from yourtradinghelp.data.indicator_context import build_context, load_series
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.profiles.loader import load_profiles
 
 EDGAR = json.dumps(
     {
@@ -137,7 +137,7 @@ def test_fetch_rates_stores_each_currency_and_survives_a_failure(tmp_path: Path)
 
 def test_build_context_reads_watchlist_benchmark_and_series(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
-    cfg = load_config(root / "config" / "tradeos.yaml")
+    cfg = load_config(root / "config" / "yourtradinghelp.yaml")
     profile = load_profiles(root / "config" / "profiles.yaml")["swing_equity"]
     bars = make_bars("NVDA", date(2021, 1, 4), date(2021, 12, 30))
     with Store.open(tmp_path) as st:

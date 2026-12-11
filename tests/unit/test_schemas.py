@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 
-from tradeos.core.ids import frame_hash, scan_id, stable_hash, utc_iso
-from tradeos.core.schemas import Bar, Signal
+from yourtradinghelp.core.ids import frame_hash, scan_id, stable_hash, utc_iso
+from yourtradinghelp.core.schemas import Bar, Signal
 
 T0 = datetime(2024, 1, 2, 14, 30, tzinfo=UTC)
 

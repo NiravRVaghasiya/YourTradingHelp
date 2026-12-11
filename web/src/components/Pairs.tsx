@@ -12,7 +12,7 @@ export function PairsTable({ profile }: { profile: string | null }) {
   return (
     <section aria-labelledby="h-pairs" data-testid="pairs-table">
       <h2 id="h-pairs">Pairs</h2>
-      {rows.length === 0 ? <p className="note">No pair screen yet. Run <code>tradeos pairs screen --profile {q.data?.profile ?? "ID"}</code>.</p> : (
+      {rows.length === 0 ? <p className="note">No pair screen yet. Run <code>yth pairs screen --profile {q.data?.profile ?? "ID"}</code>.</p> : (
         <div className="card" style={{ padding: 0, overflow: "auto" }}>
           <table aria-label="Pair screen">
             <thead><tr><th>Pair</th><th>Status</th><th className="num">Cointegration p</th><th className="num">Half-life (bars)</th><th className="num">Hedge ratio</th></tr></thead>

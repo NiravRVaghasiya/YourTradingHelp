@@ -10,6 +10,7 @@ export interface Vote {
   confidence: number;
   reason: string;
   evidence?: Record<string, unknown>;
+  counted?: boolean; // false: moved no score (no data, or a long-only strategy out of the market)
 }
 
 export interface SignalRow {

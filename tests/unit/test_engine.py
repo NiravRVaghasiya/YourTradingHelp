@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tradeos.backtest.costs import EquityCosts, get_cost_model
-from tradeos.backtest.engine import BacktestParams, run_backtest
-from tradeos.backtest.metrics import compute_metrics
-from tradeos.core.config import CostsCfg
+from yourtradinghelp.backtest.costs import EquityCosts, get_cost_model
+from yourtradinghelp.backtest.engine import BacktestParams, run_backtest
+from yourtradinghelp.backtest.metrics import compute_metrics
+from yourtradinghelp.core.config import CostsCfg
 
 ZERO = EquityCosts(0.0, 0.0)
 NO_OVERLAY = BacktestParams(apply_risk_overlay=False)
@@ -227,8 +227,8 @@ def test_short_and_unsupported_costs_are_refused() -> None:
 def test_equity_is_prefix_invariant() -> None:
     """Truncating the future never changes earlier equity or trades (no look-ahead in the loop)."""
     from tests.helpers import make_bars
-    from tradeos.strategies.base import run_strategy
-    from tradeos.strategies.registry import get_strategy
+    from yourtradinghelp.strategies.base import run_strategy
+    from yourtradinghelp.strategies.registry import get_strategy
 
     bars = make_bars(end=pd.Timestamp("2022-12-30").date()).set_index("ts", drop=False)
     s = get_strategy("sma_cross@20_50")

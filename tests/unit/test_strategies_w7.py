@@ -14,9 +14,9 @@ import pytest
 from tests.ctxhelpers import series, shuffle_tail
 from tests.helpers import make_bars, make_trend_bars
 from tests.property.harness import numbers_in_reason_are_in_evidence, rows_equal
-from tradeos.features.base import IndicatorContext
-from tradeos.strategies.base import run_strategy
-from tradeos.strategies.registry import get_strategy, list_strategies
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.strategies.base import run_strategy
+from yourtradinghelp.strategies.registry import get_strategy, list_strategies
 
 TREND = make_trend_bars().set_index("ts", drop=False)
 START, END = date(2014, 1, 2), date(2022, 12, 30)
@@ -140,7 +140,9 @@ def test_contract_and_reason_numbers(name: str) -> None:
     )
     assert (out["action"].iloc[: s.warmup() - 1] == "HOLD").all()
     if not s.short_capable:  # tri-state strategies (25, 31, 33) use HOLD for flat (day 36)
-        assert (out["action"].iloc[s.warmup() - 1 :] != "HOLD").all()
+        late = out.iloc[s.warmup() - 1 :]
+        blind = late["reason"].str.startswith("No earnings dates stored")  # PEAD, D168
+        assert (late["action"][~blind] != "HOLD").all()
     bad = [numbers_in_reason_are_in_evidence(r) for _, r in out.iloc[s.warmup() :].iterrows()]
     assert not [b for b in bad if b], bad[:3]
 
@@ -191,6 +193,14 @@ def test_carry_buys_only_with_a_differential_and_an_agreeing_trend() -> None:
     assert (no_ctx["action"] == "BUY").sum() == 0  # no rates stored: stays flat, never guesses
 
 
+def test_pead_has_no_opinion_without_earnings_dates() -> None:
+    bars, _ctx, _react = _earnings()
+    out = run_strategy(get_strategy("pead@20"), bars, None)  # nothing stored: never "flat"
+    late = out.iloc[get_strategy("pead@20").warmup() :]
+    assert (late["action"] == "HOLD").all() and (late["confidence"] == 0).all()
+    assert late["reason"].str.startswith("No earnings dates stored").all()
+
+
 def test_pead_enters_on_the_reaction_bar_and_holds_twenty_bars() -> None:
     key, bars, ctx = _earnings()[0], None, None  # noqa: F841
     bars, ctx, react = _earnings()
@@ -198,7 +208,9 @@ def test_pead_enters_on_the_reaction_bar_and_holds_twenty_bars() -> None:
     r = react[0]
     a = out["action"]
     assert (
-        a.iloc[r - 1] == "SELL" and (a.iloc[r : r + 20] == "BUY").all() and a.iloc[r + 20] == "SELL"
+        a.iloc[r - 1] == "HOLD"  # no earnings date known before the first one (D168)
+        and (a.iloc[r : r + 20] == "BUY").all()
+        and a.iloc[r + 20] == "SELL"
     )
     assert out["confidence"].iloc[r] == pytest.approx(
         min(1.0, abs(out["evidence"].iloc[r]["g"]) / 3.0)

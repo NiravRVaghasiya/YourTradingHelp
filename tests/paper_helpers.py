@@ -7,14 +7,14 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from tradeos.core.config import Config, load_config, load_instruments
-from tradeos.core.ids import canonical_json, scan_id
-from tradeos.data.fetch import fetch_symbol
-from tradeos.data.store import Store, naive_utc
-from tradeos.data.synthetic import SyntheticAdapter, default_calendar
-from tradeos.paper.engine import PaperEngine
-from tradeos.paper.factory import make_local_broker
-from tradeos.profiles.loader import load_profiles
+from yourtradinghelp.core.config import Config, load_config, load_instruments
+from yourtradinghelp.core.ids import canonical_json, scan_id
+from yourtradinghelp.data.fetch import fetch_symbol
+from yourtradinghelp.data.store import Store, naive_utc
+from yourtradinghelp.data.synthetic import SyntheticAdapter, default_calendar
+from yourtradinghelp.paper.engine import PaperEngine
+from yourtradinghelp.paper.factory import make_local_broker
+from yourtradinghelp.profiles.loader import load_profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMS = ["SPY", "AAPL", "NVDA", "MSFT"]
@@ -36,7 +36,7 @@ def paper_cfg(cfg: Config, **limits: Any) -> Config:
 def make_world(
     tmp: Path, **limits: Any
 ) -> tuple[Store, Config, dict[str, Any], dict[str, Any], Path]:
-    cfg0 = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg0 = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     inst = load_instruments(ROOT / "config" / "instruments.yaml")
     profiles = load_profiles(ROOT / "config" / "profiles.yaml")
     profiles[PID] = profiles[PID].model_copy(update={"paper_enabled": True, "watchlist": SYMS})
@@ -46,7 +46,6 @@ def make_world(
     )
     st = Store.open(tmp / "data")
     st.upsert_instruments(inst.values())
-    st.set_source_priority(["synthetic"])
     ad = SyntheticAdapter(calendar_of=lambda s: default_calendar(s))
     for s in SYMS:
         fetch_symbol(st, ad, s, cfg=cfg.data, calendar=default_calendar(s), now=datetime.now(UTC))

@@ -12,7 +12,8 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from typer.testing import CliRunner
 
-from tradeos.api.auth import (
+from yourtradinghelp.api.auth import (
+    PRUNE_AT,
     AuthState,
     hash_password,
     new_totp_secret,
@@ -21,14 +22,14 @@ from tradeos.api.auth import (
     verify_password,
     verify_totp,
 )
-from tradeos.api.main import HostedStartError, create_app
-from tradeos.cli import app as cli_app
+from yourtradinghelp.api.main import HostedStartError, create_app
+from yourtradinghelp.cli import app as cli_app
 
 ROOT = Path(__file__).resolve().parents[2]
 TOKEN = "t-123"
 V1 = "/api/v1"
 PASSWORD = "correct horse battery"
-DOMAIN = "https://tradeos.example"
+DOMAIN = "https://yourtradinghelp.example"
 
 
 # ---- primitives ---------------------------------------------------------------------------
@@ -73,7 +74,7 @@ def test_progressive_delay_then_lockout_then_notice() -> None:
 # ---- hosted app ---------------------------------------------------------------------------
 def make_env(tmp_path: Path, mode: str, domain: str | None = DOMAIN) -> tuple[Path, Path]:
     shutil.copytree(ROOT / "config", tmp_path / "config")
-    cf = tmp_path / "config" / "tradeos.yaml"
+    cf = tmp_path / "config" / "yourtradinghelp.yaml"
     doc = yaml.safe_load(cf.read_text(encoding="utf-8"))
     doc["data"].update({"primary": "synthetic", "fallback": None})
     doc["app"].update(
@@ -98,7 +99,7 @@ def test_hosted_refuses_to_start_without_password_or_https(tmp_path: Path) -> No
     with pytest.raises(HostedStartError, match="password"):
         create_app(data, cf, write_cli_token=False)
     set_password(data, PASSWORD)
-    data2, cf2 = make_env(tmp_path / "b", "hosted", domain="http://tradeos.example")
+    data2, cf2 = make_env(tmp_path / "b", "hosted", domain="http://yourtradinghelp.example")
     set_password(data2, PASSWORD)
     with pytest.raises(HostedStartError, match="https"):
         create_app(data2, cf2, write_cli_token=False)
@@ -111,6 +112,8 @@ def test_hosted_requires_login_and_ignores_the_bearer_token(hosted: Any) -> None
     assert c.get(f"{V1}/status").status_code == 401
     assert c.get(f"{V1}/status", headers={"Authorization": f"Bearer {TOKEN}"}).status_code == 401
     assert c.get("/health").status_code == 200  # the one open route
+    me = c.get(f"{V1}/auth/me")  # the web app picks the password form from this header
+    assert me.status_code == 401 and me.headers["x-yourtradinghelp-mode"] == "hosted"
 
 
 def test_login_sets_a_hardened_cookie_and_csrf_guards_writes(hosted: Any) -> None:
@@ -124,11 +127,13 @@ def test_login_sets_a_hardened_cookie_and_csrf_guards_writes(hosted: Any) -> Non
     body = {"column_map": {}}
     no = c.put(f"{V1}/settings", json=body)  # a write without the CSRF value
     assert no.status_code == 403
-    bad = c.put(f"{V1}/settings", json=body, headers={"X-TradeOS-CSRF": "wrong"})
+    bad = c.put(f"{V1}/settings", json=body, headers={"X-YourTradingHelp-CSRF": "wrong"})
     assert bad.status_code == 403
-    ok = c.put(f"{V1}/settings", json={"costs": {"fee_bps": 11}}, headers={"X-TradeOS-CSRF": csrf})
+    ok = c.put(
+        f"{V1}/settings", json={"costs": {"fee_bps": 11}}, headers={"X-YourTradingHelp-CSRF": csrf}
+    )
     assert ok.status_code == 200
-    assert c.post(f"{V1}/auth/logout", headers={"X-TradeOS-CSRF": csrf}).status_code == 200
+    assert c.post(f"{V1}/auth/logout", headers={"X-YourTradingHelp-CSRF": csrf}).status_code == 200
     assert c.get(f"{V1}/status").status_code == 401  # the session is gone
 
 
@@ -170,6 +175,25 @@ def test_totp_is_required_when_a_secret_is_set(tmp_path: Path) -> None:
         good = totp_code(secret, 1_700_000_000.0)
         r = c.post(f"{V1}/auth/login", json={"password": PASSWORD, "totp": good})
         assert r.status_code == 200 and r.json()["totp"] is True
+        st.clock = lambda: 1_700_000_020.0  # same code, still inside the window: a replay
+        r = c.post(f"{V1}/auth/login", json={"password": PASSWORD, "totp": good})
+        assert r.status_code == 401
+        st.attempts.clear()
+        st.clock = lambda: 1_700_000_030.0  # the next code is fine
+        nxt = totp_code(secret, 1_700_000_030.0)
+        assert (
+            c.post(f"{V1}/auth/login", json={"password": PASSWORD, "totp": nxt}).status_code == 200
+        )
+
+
+def test_quiet_failed_login_entries_are_dropped() -> None:
+    now = [0.0]
+    st = AuthState(clock=lambda: now[0])
+    for i in range(PRUNE_AT + 1):
+        st.failure((f"10.0.{i // 256}.{i % 256}", "owner"))
+    now[0] = 2 * 3600.0  # an hour after every back-off ended
+    st.failure(("1.2.3.4", "owner"))
+    assert list(st.attempts) == [("1.2.3.4", "owner")]
 
 
 def test_host_header_and_websocket_origin_checks(hosted: Any) -> None:
@@ -178,17 +202,17 @@ def test_host_header_and_websocket_origin_checks(hosted: Any) -> None:
     c.post(f"{V1}/auth/login", json={"password": PASSWORD})
     with pytest.raises(WebSocketDisconnect):  # right session, wrong Origin
         with c.websocket_connect(
-            "wss://tradeos.example/ws", headers={"origin": "https://evil.example"}
+            "wss://yourtradinghelp.example/ws", headers={"origin": "https://evil.example"}
         ):
             pass
     with pytest.raises(WebSocketDisconnect):  # hosted: an upgrade with no Origin is refused
-        with c.websocket_connect("wss://tradeos.example/ws"):
+        with c.websocket_connect("wss://yourtradinghelp.example/ws"):
             pass
-    with c.websocket_connect("wss://tradeos.example/ws", headers={"origin": DOMAIN}) as ws:
+    with c.websocket_connect("wss://yourtradinghelp.example/ws", headers={"origin": DOMAIN}) as ws:
         assert ws.receive_json()["type"] == "hello"
     c.cookies.clear()
     with pytest.raises(WebSocketDisconnect):  # right Origin, no session
-        with c.websocket_connect("wss://tradeos.example/ws", headers={"origin": DOMAIN}):
+        with c.websocket_connect("wss://yourtradinghelp.example/ws", headers={"origin": DOMAIN}):
             pass
 
 
@@ -196,7 +220,9 @@ def test_secrets_cannot_be_read_or_written_in_hosted_mode(hosted: Any) -> None:
     c, _app, _ = hosted
     csrf = c.post(f"{V1}/auth/login", json={"password": PASSWORD}).json()["csrf"]
     r = c.put(
-        f"{V1}/secrets/FRED_API_KEY", json={"value": "abc123"}, headers={"X-TradeOS-CSRF": csrf}
+        f"{V1}/secrets/FRED_API_KEY",
+        json={"value": "abc123"},
+        headers={"X-YourTradingHelp-CSRF": csrf},
     )
     assert r.status_code == 405
     assert "abc123" not in c.get(f"{V1}/settings").text
@@ -221,7 +247,9 @@ def test_local_token_exchange_gives_a_cookie_session_with_csrf(local: Any) -> No
     assert "secure" not in r.headers["set-cookie"].lower()  # plain http on loopback
     assert c.get(f"{V1}/status").status_code == 200  # cookie alone reads
     assert c.put(f"{V1}/settings", json={"costs": {"fee_bps": 9}}).status_code == 403
-    ok = c.put(f"{V1}/settings", json={"costs": {"fee_bps": 9}}, headers={"X-TradeOS-CSRF": csrf})
+    ok = c.put(
+        f"{V1}/settings", json={"costs": {"fee_bps": 9}}, headers={"X-YourTradingHelp-CSRF": csrf}
+    )
     assert ok.status_code == 200
     # the bearer token still works without a CSRF value: no ambient credential, no forgery
     c.cookies.clear()

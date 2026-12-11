@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# TradeOS source install on macOS and Linux (spec 9.1). NOT RUN: the build host is Windows.
-#   ./scripts/setup.sh          # then:  .venv/bin/tradeos ui
+# YourTradingHelp source install on macOS and Linux (spec 9.1). NOT RUN: the build host is Windows.
+#   ./scripts/setup.sh          # then:  .venv/bin/yth ui
 #   ./scripts/setup.sh --skip-web
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,12 +24,12 @@ else
 fi
 
 echo "[3/5] Data folders and instruments"
-.venv/bin/tradeos init
+.venv/bin/yth init
 
 echo "[4/5] Keys file"
 [ -f .env ] || { cp .env.example .env; echo "created .env (no key is required for the demo)"; }
 
 echo "[5/5] Offline demo check"
-.venv/bin/tradeos demo
+.venv/bin/yth demo
 
-echo; echo "Done. Start the app with:  .venv/bin/tradeos ui"
+echo; echo "Done. Start the app with:  .venv/bin/yth ui"

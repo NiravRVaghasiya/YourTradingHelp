@@ -89,6 +89,55 @@
         "title": "ExchangeIn",
         "type": "object"
       },
+      "FetchRequest": {
+        "properties": {
+          "drop_invalid": {
+            "default": false,
+            "title": "Drop Invalid",
+            "type": "boolean"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yahoo",
+                  "stooq",
+                  "synthetic",
+                  "ccxt",
+                  "dukascopy",
+                  "alpaca"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "symbols": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbols"
+          },
+          "timeframe": {
+            "default": "1d",
+            "title": "Timeframe",
+            "type": "string"
+          }
+        },
+        "title": "FetchRequest",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -552,7 +601,7 @@
     }
   },
   "info": {
-    "title": "TradeOS engine",
+    "title": "YourTradingHelp engine",
     "version": "0.5.0"
   },
   "openapi": "3.1.0",
@@ -579,7 +628,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -590,7 +639,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -783,7 +832,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -794,7 +843,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -858,7 +907,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -869,7 +918,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -942,7 +991,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -953,7 +1002,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1025,7 +1074,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1036,7 +1085,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1090,7 +1139,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1101,7 +1150,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1174,7 +1223,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1185,7 +1234,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1250,7 +1299,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1261,7 +1310,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1393,7 +1442,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1404,7 +1453,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1485,7 +1534,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1496,7 +1545,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1561,7 +1610,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1572,7 +1621,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1637,7 +1686,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1648,7 +1697,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1704,7 +1753,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1715,7 +1764,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1812,7 +1861,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1823,7 +1872,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1855,6 +1904,84 @@
         ]
       }
     },
+    "/api/v1/fetch": {
+      "post": {
+        "description": "Incremental bar download in the engine, answered when done (what `yth fetch`\nsends while the engine runs). Not a job: the jobs table has no `fetch` kind.",
+        "operationId": "post_fetch_api_v1_fetch_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-yourtradinghelp-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Yourtradinghelp-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FetchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Fetch Api V1 Fetch Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Fetch",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/api/v1/import/xtb": {
       "post": {
         "operationId": "import_xtb_api_v1_import_xtb_post",
@@ -1877,7 +2004,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1888,7 +2015,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -1976,7 +2103,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1987,7 +2114,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2067,7 +2194,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2078,7 +2205,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2185,7 +2312,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2196,7 +2323,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2275,7 +2402,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2286,7 +2413,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2418,7 +2545,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2429,7 +2556,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2494,7 +2621,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2505,7 +2632,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2568,7 +2695,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2579,7 +2706,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2667,7 +2794,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2678,7 +2805,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2734,7 +2861,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2745,7 +2872,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2799,7 +2926,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2810,7 +2937,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2883,7 +3010,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2894,7 +3021,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -2960,7 +3087,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -2971,7 +3098,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3030,7 +3157,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3041,7 +3168,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3098,7 +3225,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3109,7 +3236,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3184,7 +3311,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3195,7 +3322,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3260,7 +3387,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3271,7 +3398,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3348,7 +3475,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3359,7 +3486,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3415,7 +3542,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3426,7 +3553,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3480,7 +3607,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3491,7 +3618,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3591,7 +3718,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3602,7 +3729,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3674,7 +3801,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3685,7 +3812,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3762,7 +3889,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3773,7 +3900,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3846,7 +3973,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3857,7 +3984,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3932,7 +4059,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -3943,7 +4070,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -3999,7 +4126,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4010,7 +4137,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4066,7 +4193,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4077,7 +4204,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4150,7 +4277,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4161,7 +4288,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4217,7 +4344,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4228,7 +4355,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4284,7 +4411,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4295,7 +4422,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4368,7 +4495,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4379,7 +4506,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4435,7 +4562,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4446,7 +4573,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4502,7 +4629,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4513,7 +4640,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4569,7 +4696,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4580,7 +4707,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4652,7 +4779,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4663,7 +4790,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4735,7 +4862,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4746,7 +4873,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4802,7 +4929,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4813,7 +4940,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4872,7 +4999,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4883,7 +5010,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -4956,7 +5083,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -4967,7 +5094,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5054,7 +5181,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5065,7 +5192,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5121,7 +5248,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5132,7 +5259,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5205,7 +5332,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5216,7 +5343,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5272,7 +5399,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5283,7 +5410,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5350,7 +5477,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5361,7 +5488,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5497,7 +5624,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5508,7 +5635,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5564,7 +5691,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5575,7 +5702,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5629,7 +5756,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5640,7 +5767,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5724,7 +5851,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5735,7 +5862,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5833,7 +5960,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5844,7 +5971,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5900,7 +6027,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5911,7 +6038,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -5967,7 +6094,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -5978,7 +6105,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -6053,7 +6180,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -6064,7 +6191,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],
@@ -6120,7 +6247,7 @@
           },
           {
             "in": "header",
-            "name": "x-tradeos-token",
+            "name": "x-yourtradinghelp-token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -6131,7 +6258,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Tradeos-Token"
+              "title": "X-Yourtradinghelp-Token"
             }
           }
         ],

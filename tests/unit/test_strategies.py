@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tradeos.strategies.base import StrategyError, run_strategy, to_signals
-from tradeos.strategies.registry import get_strategy, list_strategies
+from yourtradinghelp.strategies.base import StrategyError, run_strategy, to_signals
+from yourtradinghelp.strategies.registry import get_strategy, list_strategies
 
 
 def bars_from_close(close: list[float]) -> pd.DataFrame:

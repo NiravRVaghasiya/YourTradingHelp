@@ -4,7 +4,9 @@ import type { paths } from "./types.gen.ts";
 
 export interface ClientOptions {
   baseUrl: string;
+  /** Bearer token (local and desktop). Empty: the session cookie is used and `csrf` is sent on writes (hosted). */
   token: string;
+  csrf?: string;
   fetch?: typeof fetch;
 }
 
@@ -74,7 +76,8 @@ export function createClient(opts: ClientOptions) {
     const res = await f(url, {
       method: method.toUpperCase(),
       headers: {
-        Authorization: `Bearer ${opts.token}`,
+        ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
+        ...(!opts.token && opts.csrf && method !== "get" ? { "X-YourTradingHelp-CSRF": opts.csrf } : {}),
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,

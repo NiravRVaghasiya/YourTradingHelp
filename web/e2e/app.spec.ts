@@ -68,14 +68,14 @@ test("changes a setting and sees it persist", async ({ page }) => {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByLabel("Fee in basis points")).toHaveValue("12.5");
   // the value is also what the engine serves
-  const token = await page.evaluate(() => sessionStorage.getItem("tradeos.token"));
+  const token = await page.evaluate(() => sessionStorage.getItem("yourtradinghelp.token"));
   const r = await page.request.get(`${process.env.E2E_BASE}api/v1/settings`, { headers: { Authorization: `Bearer ${token}` } });
   expect((await r.json()).costs.fee_bps).toBe(12.5);
 });
 
 test("reconnects after the WebSocket is killed", async ({ page }) => {
   await open(page);
-  await page.evaluate(() => (window as unknown as { __tradeos: { dropSocket(): void } }).__tradeos.dropSocket());
+  await page.evaluate(() => (window as unknown as { __yourtradinghelp: { dropSocket(): void } }).__yourtradinghelp.dropSocket());
   await expect(page.getByTestId("conn")).toHaveAttribute("data-state", /reconnecting|connecting/, { timeout: 5_000 }).catch(() => undefined);
   await expect(page.getByTestId("conn")).toHaveAttribute("data-state", "open", { timeout: 20_000 });
   // and it still receives events afterwards: a scan reports its progress
@@ -133,7 +133,7 @@ test("profile selector brings its bar size to the Ticker view; the leaderboard n
   await expect(page.getByTestId("profile-tf")).toContainText("day_equity: 5m");
   await expect(page.getByRole("button", { name: "5m", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("shade")).toBeVisible(); // session shading is offered on intraday bars
-  await expect(page.getByRole("alert")).toContainText("tradeos fetch --timeframe 5m"); // the demo holds daily bars only
+  await expect(page.getByRole("alert")).toContainText("yth fetch --timeframe 5m"); // the demo holds daily bars only
   await page.getByRole("button", { name: "1d", exact: true }).click();
   await expect(page.getByTestId("ticker-chart").locator("canvas").first()).toBeVisible();
   await page.getByRole("navigation", { name: "Apps" }).getByRole("button", { name: "Leaderboard" }).click();

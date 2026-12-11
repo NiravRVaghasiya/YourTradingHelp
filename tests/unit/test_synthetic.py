@@ -5,7 +5,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from tradeos.data.synthetic import SyntheticAdapter
+from yourtradinghelp.data.synthetic import SyntheticAdapter
 
 
 def test_deterministic_and_seeded() -> None:

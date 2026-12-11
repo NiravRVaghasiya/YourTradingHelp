@@ -13,18 +13,18 @@ from hypothesis import strategies as st
 from pydantic import BaseModel, ConfigDict
 
 from tests.helpers import make_trend_bars
-from tradeos.backtest.costs import EquityCosts
-from tradeos.backtest.engine import BacktestParams
-from tradeos.backtest.walkforward import (
+from yourtradinghelp.backtest.costs import EquityCosts
+from yourtradinghelp.backtest.engine import BacktestParams
+from yourtradinghelp.backtest.walkforward import (
     make_blocks,
     propose_split_date,
     run_walkforward,
     slice_metrics,
     split_index,
 )
-from tradeos.features.base import FeatureSpec
-from tradeos.strategies.base import Strategy, build_output
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.features.base import FeatureSpec
+from yourtradinghelp.strategies.base import Strategy, build_output
+from yourtradinghelp.strategies.registry import get_strategy
 
 BARS = make_trend_bars(end=date(2021, 12, 31)).set_index("ts", drop=False)
 COSTS = EquityCosts(10, 5)

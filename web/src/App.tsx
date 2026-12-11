@@ -135,7 +135,7 @@ export function App() {
     <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
       <nav className="sidebar" aria-label="Apps">
-        <div className="brand">TradeOS</div>
+        <div className="brand">YourTradingHelp</div>
         {PAGES.filter((p) => p.id !== "paper" || paperOn).map((p) => (
           <button key={p.id} className="nav" aria-current={page === p.id ? "page" : undefined} onClick={() => setPage(p.id)}>
             <span>{p.label}</span>

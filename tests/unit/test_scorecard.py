@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from tradeos.features.scorecard import score_matrix
+from yourtradinghelp.features.scorecard import score_matrix
 
 
 def _world(n: int = 1500, seed: int = 0) -> tuple[pd.DataFrame, pd.Series]:

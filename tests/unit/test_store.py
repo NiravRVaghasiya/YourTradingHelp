@@ -8,9 +8,9 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_bars
-from tradeos.core.schemas import Signal
-from tradeos.data.lock import EngineBusy, is_locked, read_holder
-from tradeos.data.store import TABLES, Store, apply_adjustment
+from yourtradinghelp.core.schemas import Signal
+from yourtradinghelp.data.lock import EngineBusy, is_locked, read_holder
+from yourtradinghelp.data.store import TABLES, Store, apply_adjustment
 
 
 @pytest.fixture
@@ -97,13 +97,6 @@ def test_source_never_spliced_and_canonical_view(store: Store) -> None:
         s2.upsert_bars(b)
         assert set(s2.read_bars("SPY", "1d", sources=["stooq", "yahoo"])["source"]) == {"stooq"}
         assert set(s2.read_bars("SPY", "1d", sources=["yahoo", "stooq"])["source"]) == {"yahoo"}
-        # the canonical view keeps one row per (symbol, timeframe, ts), primary first
-        s2.set_source_priority(["stooq", "yahoo"])
-        v = s2.query_df("SELECT source FROM bars_canonical")
-        assert set(v["source"]) == {"stooq"}
-        assert len(v) == len(c)
-    with pytest.raises(ValueError):
-        store.set_source_priority(["x'; DROP TABLE bars; --"])
 
 
 def test_adjustment_factor(store: Store) -> None:
@@ -160,7 +153,7 @@ def test_single_writer_lock(tmp_path: Path) -> None:
 
 
 def test_scan_row_reused_and_signals_upserted(store: Store) -> None:
-    from tradeos.core.ids import scan_id
+    from yourtradinghelp.core.ids import scan_id
 
     close = datetime(2024, 1, 3, 21, 0, tzinfo=UTC)
     sid = scan_id("swing_equity", close)

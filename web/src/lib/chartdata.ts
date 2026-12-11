@@ -75,7 +75,7 @@ export function rebased(curve: EquityPoint[], key: "equity" | "benchmark_equity"
 /** Votes agreeing with the combined action, as [agree, total]. */
 export function agreement(s: SignalRow | undefined): [number, number] | null {
   if (!s?.votes?.length) return null;
-  return [s.votes.filter((v) => v.action === s.action).length, s.votes.length];
+  return [s.votes.filter((v) => v.counted !== false && v.action === s.action).length, s.votes.length];
 }
 
 /** Cluster membership as an n x n block matrix (1 when two outputs share a cluster), clusters in order. */

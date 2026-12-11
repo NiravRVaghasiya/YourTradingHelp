@@ -7,10 +7,16 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pandas as pd
 
-from tradeos.backtest.costs import CfdCosts, CryptoCosts, EquityCosts, FxCosts, get_cost_model
-from tradeos.backtest.engine import BacktestParams, run_backtest
-from tradeos.core.config import CostsCfg, Instrument
-from tradeos.risk.shorts import short_eligible
+from yourtradinghelp.backtest.costs import (
+    CfdCosts,
+    CryptoCosts,
+    EquityCosts,
+    FxCosts,
+    get_cost_model,
+)
+from yourtradinghelp.backtest.engine import BacktestParams, run_backtest
+from yourtradinghelp.core.config import CostsCfg, Instrument
+from yourtradinghelp.risk.shorts import short_eligible
 
 NO_OVERLAY = BacktestParams(apply_risk_overlay=False, allow_short=True)
 

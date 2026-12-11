@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from tradeos.data.lock import EngineBusy
-from tradeos.data.store import Store
-from tradeos.ops import RestoreError, list_backups, make_backup, restore_backup
+from yourtradinghelp.data.lock import EngineBusy
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.ops import RestoreError, list_backups, make_backup, restore_backup
 
 
 def test_backup_while_open_keeps_seven_and_restore_brings_data_back(tmp_path: Path) -> None:

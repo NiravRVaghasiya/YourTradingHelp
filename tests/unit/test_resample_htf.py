@@ -10,12 +10,12 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from tradeos.core import clock
-from tradeos.core.config import Finality
-from tradeos.data.ingest import normalize_bars
-from tradeos.data.resample import resample_bars
-from tradeos.data.synthetic import SyntheticAdapter
-from tradeos.features.htf import htf_feature, partial_htf_feature
+from yourtradinghelp.core import clock
+from yourtradinghelp.core.config import Finality
+from yourtradinghelp.data.ingest import normalize_bars
+from yourtradinghelp.data.resample import resample_bars
+from yourtradinghelp.data.synthetic import SyntheticAdapter
+from yourtradinghelp.features.htf import htf_feature, partial_htf_feature
 
 LATE = datetime(2031, 1, 1, tzinfo=UTC)
 

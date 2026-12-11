@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from tests.helpers import make_bars
-from tradeos.features.base import IndicatorContext
+from yourtradinghelp.features.base import IndicatorContext
 
 STOCKS = ["AAPL", "NVDA", "MSFT", "XLK", "XLF", "XLE", "SMH", "QQQ"]
 

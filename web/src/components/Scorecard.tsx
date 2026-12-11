@@ -43,7 +43,7 @@ export function Scorecard({ symbol, profile }: { symbol: string; profile: string
             </table>
           </div>
         </>
-      ) : <p className="note">No scorecard for {symbol} yet: press Compute scorecard (or run <code>tradeos indicators score {symbol}</code>).</p>}
+      ) : <p className="note">No scorecard for {symbol} yet: press Compute scorecard (or run <code>yth indicators score {symbol}</code>).</p>}
     </section>
   );
 }

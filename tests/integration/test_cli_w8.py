@@ -1,6 +1,6 @@
-"""Week 8 exit criteria on synthetic data: `tradeos portfolio backtest --profile swing_equity` runs
-walk-forward with every cap respected, `tradeos regime compare` reports a winner, and
-`tradeos pairs screen` lists the screen statistics."""
+"""Week 8 exit criteria on synthetic data: `yth portfolio backtest --profile swing_equity` runs
+walk-forward with every cap respected, `yth regime compare` reports a winner, and
+`yth pairs screen` lists the screen statistics."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.cli import app
-from tradeos.data.store import Store
+from yourtradinghelp.cli import app
+from yourtradinghelp.data.store import Store
 
 runner = CliRunner()
 
@@ -22,8 +22,8 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     root = tmp_path_factory.mktemp("w8cli")
     shutil.copytree(Path(__file__).resolve().parents[2] / "config", root / "config")
     mp = pytest.MonkeyPatch()
-    mp.delenv("TRADEOS_DATA_DIR", raising=False)
-    cfg = str(root / "config" / "tradeos.yaml")
+    mp.delenv("YOURTRADINGHELP_DATA_DIR", raising=False)
+    cfg = str(root / "config" / "yourtradinghelp.yaml")
     assert runner.invoke(app, ["init", "--config", cfg]).exit_code == 0
     r = runner.invoke(
         app, ["fetch", "--symbols", "SPY,AAPL,NVDA,MSFT", "--source", "synthetic", "--config", cfg]
@@ -34,7 +34,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
 
 
 def test_portfolio_backtest_swing_equity_respects_every_cap(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["portfolio", "backtest", "--profile", "swing_equity", "--config", cfg])
     assert r.exit_code == 0, r.output
     assert "caps respected: yes (0 of" in r.output
@@ -45,7 +45,7 @@ def test_portfolio_backtest_swing_equity_respects_every_cap(project: Path) -> No
 
 
 def test_regime_compare_reports_a_winner(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["regime", "compare", "--profile", "swing_equity", "--config", cfg])
     assert r.exit_code == 0, r.output
     assert "winner: rules" in r.output or "winner: hmm" in r.output
@@ -53,7 +53,7 @@ def test_regime_compare_reports_a_winner(project: Path) -> None:
 
 
 def test_pairs_screen_lists_every_candidate(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["pairs", "screen", "--profile", "swing_equity", "--config", cfg])
     assert r.exit_code == 0, r.output
     assert "does not allow shorts" in r.output

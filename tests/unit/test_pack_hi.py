@@ -11,9 +11,9 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from tests.helpers import make_bars
-from tradeos.core import clock
-from tradeos.features.base import IndicatorContext
-from tradeos.features.registry import get_indicator, list_indicators
+from yourtradinghelp.core import clock
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.features.registry import get_indicator, list_indicators
 
 BARS = make_bars(start=date(2015, 1, 2), end=date(2022, 12, 30)).set_index("ts", drop=False)
 CTX = IndicatorContext(calendar="xnys")

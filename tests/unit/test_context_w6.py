@@ -11,11 +11,11 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_bars
-from tradeos.backtest.metrics import compute_metrics
-from tradeos.backtest.runner import NoDataError, risk_free_array
-from tradeos.data.context import parse_fred, store_series
-from tradeos.data.shiller import parse_shiller, store_shiller
-from tradeos.data.store import Store
+from yourtradinghelp.backtest.metrics import compute_metrics
+from yourtradinghelp.backtest.runner import NoDataError, risk_free_array
+from yourtradinghelp.data.context import parse_fred, store_series
+from yourtradinghelp.data.shiller import parse_shiller, store_shiller
+from yourtradinghelp.data.store import Store
 
 CSV = """Date,P,CAPE
 2022.01,4573,36.5

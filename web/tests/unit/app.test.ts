@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acquireToken, wsUrl } from "../../src/api/session.ts";
+import { acquireToken, enginePort, wsUrl } from "../../src/api/session.ts";
 import { keysFor } from "../../src/app/engineSocket.ts";
 import { agreement, clusterMatrix, isOverlay, lineSeries, rebased, signalMarker, tradeMarkers, userTradeMarkers } from "../../src/lib/chartdata.ts";
 import { actionGlyph, ago, day, money, num, pct, toUnix } from "../../src/lib/format.ts";
@@ -57,6 +57,8 @@ describe("chart data adapters", () => {
   it("counts agreeing votes and builds the cluster block matrix", () => {
     const s = { action: "BUY", votes: [{ action: "BUY" }, { action: "HOLD" }, { action: "BUY" }] } as unknown as SignalRow;
     expect(agreement(s)).toEqual([2, 3]);
+    const noData = { action: "HOLD", votes: [{ action: "HOLD", counted: false }, { action: "BUY" }] } as unknown as SignalRow;
+    expect(agreement(noData)).toEqual([0, 2]); // a vote that moved no score does not agree (D168)
     expect(agreement(undefined)).toBeNull();
     const m = clusterMatrix([["a", "b"], ["c"]]);
     expect(m.names).toEqual(["a", "b", "c"]);
@@ -94,6 +96,7 @@ describe("engine event reducer", () => {
   it("maps events to the queries they make stale", () => {
     expect(keysFor({ type: "signal.new", ts: "", payload: {} })).toContainEqual(["signals"]);
     expect(keysFor({ type: "job.done", ts: "", payload: {} })).toContainEqual(["leaderboard"]);
+    expect(keysFor({ type: "job.done", ts: "", payload: {} })).toContainEqual(["portfolio-plan"]);
     expect(keysFor({ type: "bar.new", ts: "", payload: {} })).toEqual([]);
   });
 });
@@ -111,6 +114,16 @@ describe("session", () => {
   });
   it("builds the WebSocket URL with the token", () => {
     expect(wsUrl("a b", { protocol: "http:", host: "127.0.0.1:8000" })).toBe("ws://127.0.0.1:8000/ws?token=a%20b&topics=*");
+  });
+  it("desktop: keeps the engine port from the fragment and talks to 127.0.0.1 on it", () => {
+    const store = mem();
+    const hist = { replaceState: () => undefined } as unknown as History;
+    expect(acquireToken({ hash: "#token=t1&port=51234", pathname: "/index.html", search: "" }, store, hist)).toBe("t1");
+    expect(enginePort(store)).toBe("51234");
+    expect(enginePort(mem())).toBeNull();
+    acquireToken({ hash: "#token=t2&port=5123x", pathname: "/", search: "" }, store, hist); // not a port: kept as before
+    expect(enginePort(store)).toBe("51234");
+    expect(wsUrl("t", { protocol: "http:", host: "tauri.localhost" }, "51234")).toBe("ws://127.0.0.1:51234/ws?token=t&topics=*");
   });
 });
 

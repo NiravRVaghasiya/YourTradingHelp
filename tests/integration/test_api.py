@@ -12,11 +12,11 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from typer.testing import CliRunner
 
-from tradeos.api.jobs import Cancelled, JobContext
-from tradeos.api.main import create_app
-from tradeos.api.schema import build_schema, render
-from tradeos.cli import app as cli_app
-from tradeos.data.lock import EngineBusy
+from yourtradinghelp.api.jobs import Cancelled, JobContext
+from yourtradinghelp.api.main import create_app
+from yourtradinghelp.api.schema import build_schema, render
+from yourtradinghelp.cli import app as cli_app
+from yourtradinghelp.data.lock import EngineBusy
 
 TOKEN = "test-token-123"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("api")
     shutil.copytree(ROOT / "config", root / "config")
-    cfg_file = root / "config" / "tradeos.yaml"
+    cfg_file = root / "config" / "yourtradinghelp.yaml"
     cfg_file.write_text(
         cfg_file.read_text(encoding="utf-8")
         .replace("primary: yahoo", "primary: synthetic")
@@ -57,7 +57,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def client(project: Path):  # type: ignore[no-untyped-def]
     app = create_app(
         project / "data",
-        project / "config" / "tradeos.yaml",
+        project / "config" / "yourtradinghelp.yaml",
         token=TOKEN,
         allowed_hosts=["testserver", "127.0.0.1"],
     )
@@ -65,10 +65,12 @@ def client(project: Path):  # type: ignore[no-untyped-def]
         yield c
 
 
-def wait_job(c: TestClient, job_id: str, timeout: float = 120.0) -> dict[str, Any]:
+def wait_job(
+    c: TestClient, job_id: str, timeout: float = 120.0, auth: dict[str, str] = AUTH
+) -> dict[str, Any]:
     end = time.time() + timeout
     while time.time() < end:
-        j = c.get(f"/api/v1/jobs/{job_id}", headers=AUTH).json()
+        j = c.get(f"/api/v1/jobs/{job_id}", headers=auth).json()
         if j["status"] != "running":
             return j  # type: ignore[no-any-return]
         time.sleep(0.1)
@@ -92,7 +94,9 @@ def test_health_is_open_and_everything_else_needs_the_token(client: TestClient) 
         assert client.get(path).status_code == 401, path
         assert client.get(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
     assert client.get("/api/v1/status", headers=AUTH).status_code == 200
-    assert client.get("/api/v1/status", headers={"X-TradeOS-Token": TOKEN}).status_code == 200
+    assert (
+        client.get("/api/v1/status", headers={"X-YourTradingHelp-Token": TOKEN}).status_code == 200
+    )
 
 
 def test_host_header_allow_list_blocks_dns_rebinding(client: TestClient) -> None:
@@ -270,14 +274,12 @@ def test_backtest_job_run_and_leaderboard(client: TestClient) -> None:
         ).status_code
         == 422
     )
-    assert (
-        client.post(
-            "/api/v1/backtest",
-            headers=AUTH,
-            json={"symbol": "ZZZZ", "strategy_keys": ["sma_cross"]},
-        ).status_code
-        == 404
+    r = client.post(  # unknown symbol: downloaded first (D168), the job fails when none exist
+        "/api/v1/backtest", headers=AUTH, json={"symbol": "ZZZZ", "strategy_keys": ["sma_cross"]}
     )
+    assert r.status_code == 202
+    bad = wait_job(client, r.json()["job_id"])
+    assert bad["status"] == "failed" and "bars for ZZZZ" in bad["error"], bad
     assert (
         client.post(
             "/api/v1/backtest", headers=AUTH, json={"symbol": "SPY", "strategy_keys": []}
@@ -348,13 +350,13 @@ def test_secret_values_never_appear_in_any_response(
 def test_one_engine_per_data_directory_and_cli_token(project: Path) -> None:
     app1 = create_app(
         project / "data2",
-        project / "config" / "tradeos.yaml",
+        project / "config" / "yourtradinghelp.yaml",
         token="tok-one",
         allowed_hosts=["testserver"],
     )
     app2 = create_app(
         project / "data2",
-        project / "config" / "tradeos.yaml",
+        project / "config" / "yourtradinghelp.yaml",
         token="tok-two",
         allowed_hosts=["testserver"],
     )
@@ -365,9 +367,9 @@ def test_one_engine_per_data_directory_and_cli_token(project: Path) -> None:
 
 
 def test_openapi_schema_is_committed_and_in_sync(project: Path) -> None:
-    schema = build_schema(project / "data", project / "config" / "tradeos.yaml")
+    schema = build_schema(project / "data", project / "config" / "yourtradinghelp.yaml")
     committed = (ROOT / "web" / "openapi.json").read_text(encoding="utf-8")
-    assert render(schema) == committed, "run `tradeos openapi` and commit web/openapi.json"
+    assert render(schema) == committed, "run `yth openapi` and commit web/openapi.json"
     paths = set(schema["paths"])
     assert (
         "/health" in paths

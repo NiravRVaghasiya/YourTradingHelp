@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from tradeos.backtest.costs import EquityCosts
-from tradeos.strategies.statarb.pairs_coint import (
+from yourtradinghelp.backtest.costs import EquityCosts
+from yourtradinghelp.strategies.statarb.pairs_coint import (
     adf_tau,
     approx_p,
     critical_values,

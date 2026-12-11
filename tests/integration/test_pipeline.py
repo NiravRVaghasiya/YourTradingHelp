@@ -11,18 +11,18 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.agents.briefs import brief_trace, get_brief, latest_brief, load_macro
-from tradeos.agents.factory import make_router
-from tradeos.agents.llm.fake import FakeTransport, Faults
-from tradeos.alerts.dispatcher import CaptureChannel, Dispatcher
-from tradeos.backtest.runner import run_symbol
-from tradeos.cli import app
-from tradeos.core.config import LlmCfg, load_config
-from tradeos.data.news.collect import collect_news
-from tradeos.data.store import Store
-from tradeos.pipeline import run_pipeline
-from tradeos.profiles.loader import load_profiles
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.agents.briefs import brief_trace, get_brief, latest_brief, load_macro
+from yourtradinghelp.agents.factory import make_router
+from yourtradinghelp.agents.llm.fake import FakeTransport, Faults
+from yourtradinghelp.alerts.dispatcher import CaptureChannel, Dispatcher
+from yourtradinghelp.backtest.runner import run_symbol
+from yourtradinghelp.cli import app
+from yourtradinghelp.core.config import LlmCfg, load_config
+from yourtradinghelp.data.news.collect import collect_news
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.pipeline import run_pipeline
+from yourtradinghelp.profiles.loader import load_profiles
+from yourtradinghelp.strategies.registry import get_strategy
 
 runner = CliRunner()
 SYMS = ["SPY", "AAPL", "NVDA", "MSFT"]
@@ -37,7 +37,7 @@ LLM = {
 def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("projw3")
     shutil.copytree(Path(__file__).resolve().parents[2] / "config", root / "config")
-    cfg = str(root / "config" / "tradeos.yaml")
+    cfg = str(root / "config" / "yourtradinghelp.yaml")
     assert runner.invoke(app, ["init", "--config", cfg]).exit_code == 0
     r = runner.invoke(
         app, ["fetch", "--symbols", ",".join(SYMS), "--source", "synthetic", "--config", cfg]
@@ -47,7 +47,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def setup(project: Path, **llm: Any) -> tuple[Any, Any]:
-    cfg = load_config(project / "config" / "tradeos.yaml")
+    cfg = load_config(project / "config" / "yourtradinghelp.yaml")
     cfg = cfg.model_copy(update={
         "data": cfg.data.model_copy(update={"primary": "synthetic", "fallback": None}),
         "llm": LlmCfg.model_validate({**LLM, **llm}),
@@ -112,7 +112,7 @@ def test_daily_scan_sends_an_alert_with_a_grounded_eight_agent_brief_within_budg
         # the alert carries the brief and the plan
         msg = next(m for m in chan.messages if first.brief.headline in m)
         assert (
-            msg.startswith("[TradeOS] ")
+            msg.startswith("[YourTradingHelp] ")
             and "Educational signal, not advice." in msg
             and "[grounded]" in msg
         )

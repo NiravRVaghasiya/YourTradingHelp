@@ -12,12 +12,12 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from tests.unit.test_resample_htf import make
-from tradeos.core import clock
-from tradeos.core.config import load_config
-from tradeos.features.base import IndicatorContext
-from tradeos.features.registry import get_indicator, list_indicators
+from yourtradinghelp.core import clock
+from yourtradinghelp.core.config import load_config
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.features.registry import get_indicator, list_indicators
 
-CONFIG = Path(__file__).resolve().parents[2] / "config" / "tradeos.yaml"
+CONFIG = Path(__file__).resolve().parents[2] / "config" / "yourtradinghelp.yaml"
 SESSIONS = load_config(CONFIG).sessions
 B = make("xnys", "5m", date(2022, 3, 7), date(2022, 3, 18), symbol="SPY")  # 10 sessions
 FX = make("fx", "15m", date(2022, 3, 7), date(2022, 3, 18), symbol="EURUSD")
@@ -218,6 +218,6 @@ def test_spread_atr_and_ema_ribbon() -> None:
 
 
 def _atr(df: pd.DataFrame) -> np.ndarray:
-    from tradeos.features import _math
+    from yourtradinghelp.features import _math
 
     return _math.atr_wilder(df, 14)

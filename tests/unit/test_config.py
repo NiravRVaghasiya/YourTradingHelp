@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 import yaml
 
-from tradeos.core.config import (
+from yourtradinghelp.core.config import (
     Config,
     ConfigError,
     load_config,

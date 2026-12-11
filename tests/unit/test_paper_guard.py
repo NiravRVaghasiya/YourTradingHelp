@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 
 from tests.fake_alpaca import FakeAlpaca
-from tradeos.core.config import ConfigError, load_config, parse_config
-from tradeos.paper.alpaca_paper import AlpacaPaperBroker, build_broker
-from tradeos.paper.guard import PAPER_BASE, validate_paper_key, validate_paper_url
-from tradeos.paper.types import PaperGuardError
+from yourtradinghelp.core.config import ConfigError, load_config, parse_config
+from yourtradinghelp.paper.alpaca_paper import AlpacaPaperBroker, build_broker
+from yourtradinghelp.paper.guard import PAPER_BASE, validate_paper_key, validate_paper_url
+from yourtradinghelp.paper.types import PaperGuardError
 
 ROOT = Path(__file__).resolve().parents[2]
 KEY, SECRET = "PKTEST000000000000", "fake-secret"
@@ -71,7 +71,7 @@ def test_environment_base_url_overrides_are_ignored(monkeypatch: pytest.MonkeyPa
 
 
 def test_config_has_no_base_url_setting_and_no_keys() -> None:
-    raw = load_config(ROOT / "config" / "tradeos.yaml").model_dump(mode="json")
+    raw = load_config(ROOT / "config" / "yourtradinghelp.yaml").model_dump(mode="json")
     raw["paper"]["base_url"] = "https://api.alpaca.markets"
     with pytest.raises(ConfigError):
         parse_config(raw)
@@ -82,7 +82,7 @@ def test_config_has_no_base_url_setting_and_no_keys() -> None:
 
 
 def test_no_live_trading_url_appears_in_the_code() -> None:
-    src = (ROOT / "src" / "tradeos" / "paper").rglob("*.py")
+    src = (ROOT / "src" / "yourtradinghelp" / "paper").rglob("*.py")
     for f in src:
         text = f.read_text(encoding="utf-8")
         assert "//api.alpaca.markets" not in text, f
@@ -98,7 +98,7 @@ def test_with_no_keys_nothing_touches_the_network(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(socket.socket, "connect", boom)
     monkeypatch.setattr(socket, "create_connection", boom)
     monkeypatch.setattr(urllib.request, "urlopen", boom)
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     assert build_broker(cfg, {}, None) is None
     assert build_broker(cfg, {"ALPACA_KEY_ID": "PKTEST000000000000"}, None) is None  # no secret
     assert calls == []

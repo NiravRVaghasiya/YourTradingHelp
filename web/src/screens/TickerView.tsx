@@ -118,7 +118,7 @@ export function TickerView() {
       </div>
       <div className="ticker-layout">
         <div className="card">
-          {bars.isError && <p className="err" role="alert">No {timeframe} data for {symbol} ({(bars.error as Error).message}). The demo data holds 1d bars; fetch intraday bars with tradeos fetch --timeframe {timeframe}.</p>}
+          {bars.isError && <p className="err" role="alert">No {timeframe} data for {symbol} ({(bars.error as Error).message}). Bars download with each scan: run a scan on a profile that uses {timeframe} bars.</p>}
           {bars.isLoading && <p className="muted">Loading bars...</p>}
           {barList.length > 0 && (
             <TickerCharts bars={barList} overlays={overlays} panes={panes} markers={markers} colors={colors} themeKey={theme}

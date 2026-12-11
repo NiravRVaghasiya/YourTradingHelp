@@ -11,7 +11,7 @@ export function keysFor(e: EngineEvent): string[][] {
       return [["signals"], ["status"]];
     case "job.done":
     case "job.failed":
-      return [["jobs"], ["leaderboard"], ["signals"], ["briefs"], ["usage"], ["evals"]];
+      return [["jobs"], ["leaderboard"], ["signals"], ["briefs"], ["usage"], ["evals"], ["portfolio-plan"]];
     case "brief.done":
       return [["briefs"], ["trace"], ["usage"]];
     default:

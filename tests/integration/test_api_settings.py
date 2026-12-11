@@ -12,15 +12,15 @@ import yaml
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from tradeos.api.config_io import (
+from yourtradinghelp.api.config_io import (
     parse_dotenv,
     secret_name_ok,
     secret_value_problem,
     set_dotenv_value,
 )
-from tradeos.api.main import create_app
-from tradeos.cli import app as cli_app
-from tradeos.data.store import Store
+from yourtradinghelp.api.main import create_app
+from yourtradinghelp.cli import app as cli_app
+from yourtradinghelp.data.store import Store
 
 TOKEN = "t-123"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -31,7 +31,7 @@ V1 = "/api/v1"
 @pytest.fixture()
 def env(tmp_path: Path):  # type: ignore[no-untyped-def]
     shutil.copytree(ROOT / "config", tmp_path / "config")
-    cf = tmp_path / "config" / "tradeos.yaml"
+    cf = tmp_path / "config" / "yourtradinghelp.yaml"
     cf.write_text(
         cf.read_text(encoding="utf-8")
         .replace("primary: yahoo", "primary: synthetic")
@@ -99,12 +99,12 @@ def test_put_secret_name_allowlist_and_value_rules(env: Any) -> None:
     assert put("GROQ_API_KEY", "a\x00b").status_code == 400
     assert put("GROQ_API_KEY", "x" * 513).status_code == 400
     assert put("GROQ_API_KEY", "x" * 512).status_code == 200
-    assert put("TRADEOS_LLM_MYBOX_API_KEY", "k").status_code == 200  # custom provider key
+    assert put("YOURTRADINGHELP_LLM_MYBOX_API_KEY", "k").status_code == 200  # custom provider key
     assert not (root / "unexpected").exists()
 
 
 def test_put_secret_mode_rules(env: Any) -> None:
-    from tradeos.secrets_store import KeychainUnavailable, MemoryStore
+    from yourtradinghelp.secrets_store import KeychainUnavailable, MemoryStore
 
     c, root, _ = env
     eng = c.app.state.engine  # the run mode is the engine's, not the saved config's
@@ -252,8 +252,8 @@ def test_dotenv_roundtrip_keeps_other_lines(tmp_path: Path) -> None:
 
 def test_secret_rules() -> None:
     assert secret_name_ok("HF_TOKEN", ["HF_TOKEN"]) and not secret_name_ok("HOME", ["HF_TOKEN"])
-    assert secret_name_ok("TRADEOS_LLM_A_B_API_KEY", []) and not secret_name_ok(
-        "TRADEOS_LLM__KEY", []
+    assert secret_name_ok("YOURTRADINGHELP_LLM_A_B_API_KEY", []) and not secret_name_ok(
+        "YOURTRADINGHELP_LLM__KEY", []
     )
     assert secret_value_problem("ok") is None and secret_value_problem("a\tb")
 
@@ -279,7 +279,7 @@ def test_store_widens_old_job_kind_check(tmp_path: Path) -> None:
 def test_engine_serves_the_built_app_or_says_it_is_missing(tmp_path: Path) -> None:
     root = tmp_path / "p"
     shutil.copytree(ROOT / "config", root / "config")
-    cf = root / "config" / "tradeos.yaml"
+    cf = root / "config" / "yourtradinghelp.yaml"
     assert CliRunner().invoke(cli_app, ["init", "--config", str(cf)]).exit_code == 0
     dist = root / "web" / "dist"
     app = create_app(root / "data", cf, token=TOKEN, allowed_hosts=["testserver"], web_dir=dist)

@@ -14,10 +14,10 @@ from pathlib import Path
 import pandas as pd
 
 from tests.helpers import make_bars
-from tradeos.backtest.costs import EquityCosts
-from tradeos.backtest.engine import BacktestParams, run_backtest
-from tradeos.strategies.base import run_strategy
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.backtest.costs import EquityCosts
+from yourtradinghelp.backtest.engine import BacktestParams, run_backtest
+from yourtradinghelp.strategies.base import run_strategy
+from yourtradinghelp.strategies.registry import get_strategy
 
 GOLDEN = Path(__file__).with_name("sma_cross_20_50.json")
 

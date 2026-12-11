@@ -6,8 +6,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from tradeos.core import clock
-from tradeos.core.config import SessionCfg, load_config
+from yourtradinghelp.core import clock
+from yourtradinghelp.core.config import SessionCfg, load_config
 
 
 def test_xnys_daily_bounds_dst_and_half_day() -> None:

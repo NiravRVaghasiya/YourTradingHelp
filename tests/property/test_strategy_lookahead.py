@@ -13,8 +13,8 @@ from tests.property.harness import (
     assert_start_offset_agrees,
     numbers_in_reason_are_in_evidence,
 )
-from tradeos.strategies.base import run_strategy
-from tradeos.strategies.registry import get_strategy, list_strategies
+from yourtradinghelp.strategies.base import run_strategy
+from yourtradinghelp.strategies.registry import get_strategy, list_strategies
 
 BARS = make_trend_bars().set_index("ts", drop=False)
 KEYS = [

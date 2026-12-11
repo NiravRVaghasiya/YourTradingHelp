@@ -294,6 +294,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Fetch
+         * @description Incremental bar download in the engine, answered when done (what `yth fetch`
+         *     sends while the engine runs). Not a job: the jobs table has no `fetch` kind.
+         */
+        post: operations["post_fetch_api_v1_fetch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import/xtb": {
         parameters: {
             query?: never;
@@ -1156,6 +1177,23 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** FetchRequest */
+        FetchRequest: {
+            /**
+             * Drop Invalid
+             * @default false
+             */
+            drop_invalid: boolean;
+            /** Source */
+            source?: ("yahoo" | "stooq" | "synthetic" | "ccxt" | "dukascopy" | "alpaca") | null;
+            /** Symbols */
+            symbols?: string[] | null;
+            /**
+             * Timeframe
+             * @default 1d
+             */
+            timeframe: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1306,7 +1344,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1454,7 +1492,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1490,7 +1528,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1526,7 +1564,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 run_id: string;
@@ -1564,7 +1602,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1598,7 +1636,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1634,7 +1672,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 run_id: string;
@@ -1670,7 +1708,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 run_id: string;
@@ -1712,7 +1750,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -1751,7 +1789,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1785,7 +1823,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 brief_id: string;
@@ -1821,7 +1859,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 brief_id: string;
@@ -1857,7 +1895,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1894,7 +1932,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -1923,12 +1961,50 @@ export interface operations {
             };
         };
     };
+    post_fetch_api_v1_fetch_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FetchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     import_xtb_api_v1_import_xtb_post: {
         parameters: {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1965,7 +2041,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2002,7 +2078,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2041,7 +2117,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2078,7 +2154,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2116,7 +2192,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -2152,7 +2228,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 job_id: string;
@@ -2188,7 +2264,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 job_id: string;
@@ -2227,7 +2303,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2261,7 +2337,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2295,7 +2371,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2331,7 +2407,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 run_id: string;
@@ -2369,7 +2445,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2403,7 +2479,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2437,7 +2513,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2475,7 +2551,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 provider_id: string;
@@ -2511,7 +2587,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 provider_id: string;
@@ -2549,7 +2625,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 provider_id: string;
@@ -2585,7 +2661,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2619,7 +2695,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2660,7 +2736,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2696,7 +2772,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2732,7 +2808,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -2770,7 +2846,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2806,7 +2882,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 pair_id: string;
@@ -2842,7 +2918,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2876,7 +2952,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2914,7 +2990,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2948,7 +3024,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2982,7 +3058,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3020,7 +3096,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3054,7 +3130,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3088,7 +3164,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3122,7 +3198,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3158,7 +3234,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3194,7 +3270,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3228,7 +3304,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3262,7 +3338,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3298,7 +3374,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 job_id: string;
@@ -3337,7 +3413,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -3373,7 +3449,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3409,7 +3485,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 scan_id: string;
@@ -3445,7 +3521,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3479,7 +3555,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 name: string;
@@ -3524,7 +3600,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -3560,7 +3636,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3594,7 +3670,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3636,7 +3712,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3673,7 +3749,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path: {
                 symbol: string;
@@ -3709,7 +3785,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3743,7 +3819,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3779,7 +3855,7 @@ export interface operations {
             };
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3813,7 +3889,7 @@ export interface operations {
             query?: never;
             header?: {
                 authorization?: string | null;
-                "x-tradeos-token"?: string | null;
+                "x-yourtradinghelp-token"?: string | null;
             };
             path?: never;
             cookie?: never;

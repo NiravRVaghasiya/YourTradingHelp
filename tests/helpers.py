@@ -6,9 +6,9 @@ from datetime import UTC, date, datetime
 
 import pandas as pd
 
-from tradeos.core.config import Finality
-from tradeos.data.ingest import normalize_bars
-from tradeos.data.synthetic import SyntheticAdapter
+from yourtradinghelp.core.config import Finality
+from yourtradinghelp.data.ingest import normalize_bars
+from yourtradinghelp.data.synthetic import SyntheticAdapter
 
 LATE = datetime(2030, 1, 1, tzinfo=UTC)  # fetched long after every bar closed -> all final
 

@@ -9,8 +9,8 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from tests.helpers import make_bars
-from tradeos.features.base import IndicatorContext
-from tradeos.features.registry import list_indicators
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.features.registry import list_indicators
 
 BARS = make_bars(end=pd.Timestamp("2021-12-31").date()).set_index("ts", drop=False)
 CTX = IndicatorContext(

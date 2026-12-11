@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tradeos.backtest.walkforward import make_blocks_by_day
+from yourtradinghelp.backtest.walkforward import make_blocks_by_day
 
 
 def dates(days: int, per_day: int) -> np.ndarray:

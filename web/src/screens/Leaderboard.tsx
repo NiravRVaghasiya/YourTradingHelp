@@ -67,7 +67,7 @@ export function Leaderboard() {
               a Sharpe of about {num(lb.data.multiple_testing.expected_best_of_n_sharpe)} by luck.
             </p>
           )}
-          {rows.length === 0 && !lb.isLoading && <p className="note">No out-of-sample runs for {symbol}. Run a demo or a backtest first.</p>}
+          {rows.length === 0 && !lb.isLoading && <p className="note">No out-of-sample runs for {symbol}. Run a backtest first (Backtest lab).</p>}
           <div className="card" style={{ padding: 0, overflow: "auto" }}>
             <table aria-label="Strategy leaderboard">
               <thead><tr><th>#</th><th>Strategy</th><th className="num">OOS Sharpe</th><th>95% interval</th><th className="num">CAGR</th><th className="num">Max DD</th><th className="num">Trades</th><th className="num" title="Deflated Sharpe: probability the true Sharpe is above 0 after the trial count">DSR</th><th className="num" title="Probability of backtest overfitting on the validation slice">PBO</th><th>Evidence</th><th>Trust</th></tr></thead>

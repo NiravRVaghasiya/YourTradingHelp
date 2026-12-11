@@ -10,12 +10,12 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.cli import app
-from tradeos.core.config import load_config
-from tradeos.core.ids import scan_id
-from tradeos.data.store import Store
-from tradeos.profiles.loader import load_profiles
-from tradeos.scan import next_scan_instants, run_scan
+from yourtradinghelp.cli import app
+from yourtradinghelp.core.config import load_config
+from yourtradinghelp.core.ids import scan_id
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.profiles.loader import load_profiles
+from yourtradinghelp.scan import next_scan_instants, run_scan
 
 runner = CliRunner()
 
@@ -24,7 +24,7 @@ runner = CliRunner()
 def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("proj")
     shutil.copytree(Path(__file__).resolve().parents[2] / "config", root / "config")
-    cfg = str(root / "config" / "tradeos.yaml")
+    cfg = str(root / "config" / "yourtradinghelp.yaml")
     assert runner.invoke(app, ["init", "--config", cfg]).exit_code == 0
     r = runner.invoke(
         app, ["fetch", "--symbols", "SPY,AAPL,NVDA,MSFT", "--source", "synthetic", "--config", cfg]
@@ -34,7 +34,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def _cfg(project: Path):  # type: ignore[no-untyped-def]
-    cfg = load_config(project / "config" / "tradeos.yaml")
+    cfg = load_config(project / "config" / "yourtradinghelp.yaml")
     cfg = cfg.model_copy(
         update={"data": cfg.data.model_copy(update={"primary": "synthetic", "fallback": None})}
     )
@@ -139,7 +139,7 @@ def test_too_little_data_is_reported(project: Path) -> None:
 
 
 def test_scan_cli_prints_the_signal_board(project: Path) -> None:
-    cfg = project / "config" / "tradeos.yaml"
+    cfg = project / "config" / "yourtradinghelp.yaml"
     st_cfg = (
         cfg.read_text(encoding="utf-8")
         .replace("primary: yahoo", "primary: synthetic")
@@ -173,7 +173,8 @@ def test_schedule_instants_are_close_plus_delay_across_clock_changes(project: Pa
         30,
     )  # CEST: the instant moves by an hour, no wall time stored
     r = runner.invoke(
-        app, ["schedule", "--config", str(project / "config" / "tradeos.yaml"), "--count", "2"]
+        app,
+        ["schedule", "--config", str(project / "config" / "yourtradinghelp.yaml"), "--count", "2"],
     )
     assert r.exit_code == 0 and "swing_equity" in r.output and "UTC" in r.output
 
@@ -186,7 +187,7 @@ def test_demo_runs_end_to_end_with_networking_disabled(
 
     monkeypatch.setattr(socket, "socket", no_network)
     monkeypatch.setattr(socket, "create_connection", no_network)
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["demo", "--config", cfg, "--data-dir", str(tmp_path / "demo")])
     assert r.exit_code == 0, r.output
     assert (

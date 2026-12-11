@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from tests.unit.test_resample_htf import make
-from tradeos.backtest.costs import (
+from yourtradinghelp.backtest.costs import (
     CfdCosts,
     CryptoCosts,
     FxCosts,
@@ -19,10 +19,10 @@ from tradeos.backtest.costs import (
     get_cost_model,
     rollovers,
 )
-from tradeos.backtest.engine import BacktestParams, run_backtest
-from tradeos.backtest.metrics import compute_metrics
-from tradeos.core import clock
-from tradeos.core.config import CostsCfg, load_instruments
+from yourtradinghelp.backtest.engine import BacktestParams, run_backtest
+from yourtradinghelp.backtest.metrics import compute_metrics
+from yourtradinghelp.core import clock
+from yourtradinghelp.core.config import CostsCfg, load_instruments
 
 INST = load_instruments(Path(__file__).resolve().parents[2] / "config" / "instruments.yaml")
 

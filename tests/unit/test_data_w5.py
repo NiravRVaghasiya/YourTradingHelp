@@ -10,13 +10,13 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_trend_bars
-from tradeos.agents import templates
-from tradeos.agents.context import macro_inputs
-from tradeos.data.base import AdapterError, DataAdapter
-from tradeos.data.ccxt_adapter import CcxtAdapter, to_ccxt_symbol
-from tradeos.data.context import fetch_fred, fetch_vix, market_snapshot, parse_fred
-from tradeos.data.store import Store
-from tradeos.data.xtb_csv import XtbImportError, import_trades, parse_xtb_csv, read_trades
+from yourtradinghelp.agents import templates
+from yourtradinghelp.agents.context import macro_inputs
+from yourtradinghelp.data.base import AdapterError, DataAdapter
+from yourtradinghelp.data.ccxt_adapter import CcxtAdapter, to_ccxt_symbol
+from yourtradinghelp.data.context import fetch_fred, fetch_vix, market_snapshot, parse_fred
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.data.xtb_csv import XtbImportError, import_trades, parse_xtb_csv, read_trades
 
 NOW = datetime(2022, 6, 1, 12, tzinfo=UTC)
 
@@ -95,13 +95,13 @@ def test_fred_failure_does_not_leak_the_key(store: Store, caplog: pytest.LogCapt
 
 
 def test_breadth_counts_symbols_above_sma200(store: Store) -> None:
-    from tradeos.data.fetch import fetch_symbol  # noqa: F401  (bars come from the helper below)
+    from yourtradinghelp.data.fetch import fetch_symbol  # noqa: F401  (bars come from the helper below)
 
     bars = make_trend_bars(end=date(2018, 12, 31))
     for sym, factor in (("AAA", 1.0), ("BBB", 1.0)):
         b = bars.assign(symbol=sym, close=bars["close"] * factor)
         store.upsert_bars(b)
-    from tradeos.data.context import breadth
+    from yourtradinghelp.data.context import breadth
 
     r = breadth(store, ["AAA", "BBB", "NONE"], datetime(2030, 1, 1, tzinfo=UTC))
     assert r is not None and r["symbols"] == 2.0 and r["pct_above_sma200"] in (0.0, 100.0)

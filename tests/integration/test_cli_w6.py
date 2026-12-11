@@ -1,5 +1,5 @@
-"""Week 6 exit criterion: `tradeos backtest EURUSD --profile swing_fx` and
-`tradeos backtest SPY --profile day_equity` run with the right costs and sessions."""
+"""Week 6 exit criterion: `yth backtest EURUSD --profile swing_fx` and
+`yth backtest SPY --profile day_equity` run with the right costs and sessions."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.cli import app
-from tradeos.data.store import Store
+from yourtradinghelp.cli import app
+from yourtradinghelp.data.store import Store
 
 runner = CliRunner()
 
@@ -20,8 +20,8 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("w6")
     shutil.copytree(Path(__file__).resolve().parents[2] / "config", root / "config")
     mp = pytest.MonkeyPatch()
-    mp.delenv("TRADEOS_DATA_DIR", raising=False)
-    cfg = str(root / "config" / "tradeos.yaml")
+    mp.delenv("YOURTRADINGHELP_DATA_DIR", raising=False)
+    cfg = str(root / "config" / "yourtradinghelp.yaml")
     assert runner.invoke(app, ["init", "--config", cfg]).exit_code == 0
     for sym, tf in (("EURUSD", "4h"), ("SPY", "5m")):
         r = runner.invoke(
@@ -44,7 +44,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def bt(project: Path, *args: str) -> str:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["backtest", *args, "--config", cfg])
     assert r.exit_code == 0, r.output
     return r.output

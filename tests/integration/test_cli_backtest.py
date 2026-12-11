@@ -1,4 +1,4 @@
-"""Week 1 exit criterion: `tradeos backtest SPY --strategies sma_cross@20_50` against buy-and-hold."""
+"""Week 1 exit criterion: `yth backtest SPY --strategies sma_cross@20_50` against buy-and-hold."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.cli import app
-from tradeos.data.store import Store
+from yourtradinghelp.cli import app
+from yourtradinghelp.data.store import Store
 
 runner = CliRunner()
 
@@ -19,8 +19,8 @@ runner = CliRunner()
 @pytest.fixture
 def project(tmp_path: Path, project_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     shutil.copytree(project_root / "config", tmp_path / "config")
-    monkeypatch.delenv("TRADEOS_DATA_DIR", raising=False)
-    cfg = str(tmp_path / "config" / "tradeos.yaml")
+    monkeypatch.delenv("YOURTRADINGHELP_DATA_DIR", raising=False)
+    cfg = str(tmp_path / "config" / "yourtradinghelp.yaml")
     assert runner.invoke(app, ["init", "--config", cfg]).exit_code == 0
     r = runner.invoke(app, ["fetch", "--symbols", "SPY", "--source", "synthetic", "--config", cfg])
     assert r.exit_code == 0, r.output
@@ -28,7 +28,7 @@ def project(tmp_path: Path, project_root: Path, monkeypatch: pytest.MonkeyPatch)
 
 
 def test_backtest_prints_metrics_against_buy_and_hold(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["backtest", "SPY", "--strategies", "sma_cross@20_50", "--config", cfg])
     assert r.exit_code == 0, r.output
     for needle in (
@@ -44,7 +44,7 @@ def test_backtest_prints_metrics_against_buy_and_hold(project: Path) -> None:
 
 
 def test_backtest_persists_rows_and_split_is_stable(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     args = [
         "backtest",
         "SPY",
@@ -84,7 +84,7 @@ def test_backtest_persists_rows_and_split_is_stable(project: Path) -> None:
 
 
 def test_backtest_window_and_errors(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(
         app, ["backtest", "SPY", "--start", "2018-01-01", "--end", "2020-12-31", "--config", cfg]
     )
@@ -112,7 +112,7 @@ def test_listing_commands() -> None:
 
 
 def test_oos_is_marked_consumed_after_a_config_change(project: Path) -> None:
-    cfg_path = project / "config" / "tradeos.yaml"
+    cfg_path = project / "config" / "yourtradinghelp.yaml"
     args = ["backtest", "SPY", "--strategies", "sma_cross@20_50", "--config", str(cfg_path)]
     first = runner.invoke(app, args)
     assert first.exit_code == 0 and "OOS consumed" not in first.output

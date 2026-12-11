@@ -8,17 +8,17 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from tradeos.core.config import Finality, load_config
-from tradeos.data.ingest import normalize_bars
-from tradeos.data.store import Store
-from tradeos.data.synthetic import SyntheticAdapter
-from tradeos.pipeline import new_bar_events
-from tradeos.profiles.loader import load_profiles
-from tradeos.scan import next_scan_instants, run_scan, scan_instants_between
-from tradeos.scheduler import Scheduler, due
+from yourtradinghelp.core.config import Finality, load_config
+from yourtradinghelp.data.ingest import normalize_bars
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.data.synthetic import SyntheticAdapter
+from yourtradinghelp.pipeline import new_bar_events
+from yourtradinghelp.profiles.loader import load_profiles
+from yourtradinghelp.scan import next_scan_instants, run_scan, scan_instants_between
+from yourtradinghelp.scheduler import Scheduler, due
 
 ROOT = Path(__file__).resolve().parents[2]
-CFG = load_config(ROOT / "config" / "tradeos.yaml")
+CFG = load_config(ROOT / "config" / "yourtradinghelp.yaml")
 PROFILES = load_profiles(ROOT / "config" / "profiles.yaml")
 NY = "America/New_York"
 

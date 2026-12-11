@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tradeos"
+name = "yourtradinghelp"
 version = "0.5.0"
-description = "TradeOS: plugin-based signal operating system (educational research tool, paper-only)"
+description = "YourTradingHelp: plugin-based signal operating system (educational research tool, paper-only)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -22,28 +22,28 @@ dependencies = [
   "fastapi>=0.110",
   "uvicorn>=0.29",
   "websockets>=12",
+  "yfinance>=0.2.40",  # the default data source (D167)
 ]
 
 [project.optional-dependencies]
-dev = ["httpx>=0.27", "pytest>=8", "hypothesis>=6.100", "ruff>=0.5", "mypy>=1.10", "pandas-stubs", "types-PyYAML"]
-yahoo = ["yfinance>=0.2.40"]
+dev = ["httpx>=0.27", "pytest>=8", "hypothesis>=6.100", "ruff>=0.5", "mypy>=1.10", "pandas-stubs<3", "types-PyYAML"]
 ccxt = ["ccxt>=4"]
 desktop = ["keyring>=24", "pyinstaller>=6"]
 
 [project.scripts]
-tradeos = "tradeos.cli:app"
-tradeos-engine = "tradeos.engine_main:main"
+yth = "yourtradinghelp.cli:app"
+yourtradinghelp-engine = "yourtradinghelp.engine_main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-tradeos = ["agents/prompts/*.md"]
+yourtradinghelp = ["agents/prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-markers = ["slow: slower property tests"]
+markers = ["slow: slower property tests", "auto_fetch: lets scans download bars (synthetic source)"]
 filterwarnings = ["ignore::DeprecationWarning:exchange_calendars.*", "ignore:The .generic. unit for NumPy timedelta:DeprecationWarning"]
 
 [tool.ruff]
@@ -61,9 +61,9 @@ plugins = ["pydantic.mypy"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "tradeos.core.*"
+module = "yourtradinghelp.core.*"
 strict = true
 
 [tool.ruff.lint.per-file-ignores]
-"src/tradeos/api/main.py" = ["B008"]  # FastAPI Depends/Query defaults
-"src/tradeos/api/routes_agents.py" = ["B008"]
+"src/yourtradinghelp/api/main.py" = ["B008"]  # FastAPI Depends/Query defaults
+"src/yourtradinghelp/api/routes_agents.py" = ["B008"]

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from tests.helpers import make_trend_bars
-from tradeos.ensemble.regime_hmm import (
+from yourtradinghelp.ensemble.regime_hmm import (
     LABELS,
     detect_regime_hmm,
     fit_hmm,

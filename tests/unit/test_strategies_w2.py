@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_trend_bars
-from tradeos.strategies.base import StrategyError, run_strategy
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.strategies.base import StrategyError, run_strategy
+from yourtradinghelp.strategies.registry import get_strategy
 
 TREND = make_trend_bars(end=pd.Timestamp("2018-12-31").date()).set_index("ts", drop=False)
 
@@ -38,7 +38,7 @@ def test_supertrend_follows_direction_and_confidence_formula() -> None:
     fs = pd.concat(
         [
             TREND,
-            __import__("tradeos.features.pipeline", fromlist=["x"])
+            __import__("yourtradinghelp.features.pipeline", fromlist=["x"])
             .FeatureStore(TREND)
             .frame(s.required_features())
             .drop(columns=TREND.columns),

@@ -1,7 +1,0 @@
-﻿model | grounding rate | dissent coverage | weak signal honesty | event risk recall | contradiction handling | orchestrator rules | news macro f1 | macro stress | auditor weak flagged | auditor sound flagged max | judge | repair share | tokens/brief | cost/brief | latency s | all targets
-cloud-preset (fake groq/large) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 5.00/5.00 | 0.00 | 9704 | $0.0000 | 0.091 | True
-local-model (fake ollama/small, flaky) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 5.00/5.00 | 0.25 | 12231 | $0.0000 | 0.057 | True
-hallucinating-model (fake ollama/small) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 5.00/5.00 | 0.00 | 12279 | $0.0000 | 0.057 | True
-fallback (cloud down -> local) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 5.00/5.00 | 0.00 | 9704 | $0.0000 | 0.056 | True
-4 agents: grounding 1.000, judge 5.00/5.00, event recall 1.00, tokens/brief 6111, cost/brief $0.0000, latency 0.026s
-8 agents: grounding 1.000, judge 5.00/5.00, event recall 1.00, tokens/brief 9704, cost/brief $0.0000, latency 0.060s

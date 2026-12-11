@@ -14,10 +14,10 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
 COPY config ./config
-RUN pip install --no-cache-dir . && useradd -m tradeos && mkdir /data && chown tradeos /data
+RUN pip install --no-cache-dir . && useradd -m yourtradinghelp && mkdir /data && chown yourtradinghelp /data
 COPY --from=web /web/dist /srv/web
-USER tradeos
-ENV TRADEOS_DEFAULT_CONFIG=/app/config
+USER yourtradinghelp
+ENV YOURTRADINGHELP_DEFAULT_CONFIG=/app/config
 VOLUME /data
 EXPOSE 8000
-CMD ["tradeos-engine", "--mode", "hosted", "--host", "0.0.0.0", "--port", "8000", "--data-dir", "/data"]
+CMD ["yourtradinghelp-engine", "--mode", "hosted", "--host", "0.0.0.0", "--port", "8000", "--data-dir", "/data"]

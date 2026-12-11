@@ -26,3 +26,4 @@ src-tauri/gen/
 .e2e/
 web/test-results/
 web/playwright-report/
+*.tsbuildinfo

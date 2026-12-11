@@ -9,8 +9,8 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from tests.ctxhelpers import series, shuffle_tail, stock_ctx
-from tradeos.features.base import IndicatorContext
-from tradeos.features.registry import get_indicator, list_indicators
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.features.registry import get_indicator, list_indicators
 
 SET = settings(max_examples=5, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 BARS, CTX = stock_ctx("AAPL")

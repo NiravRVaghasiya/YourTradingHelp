@@ -88,7 +88,7 @@ test("Settings: Portfolio and risk and Paper trading sections save", async ({ pa
   await page.getByLabel("Target volatility").fill("0.1");
   await page.getByRole("button", { name: "Save portfolio settings" }).click();
   await expect(page.getByTestId("saved-portfolio")).toBeVisible();
-  const tok = await page.evaluate(() => sessionStorage.getItem("tradeos.token"));
+  const tok = await page.evaluate(() => sessionStorage.getItem("yourtradinghelp.token"));
   const mid = await page.request.get(`${process.env.E2E_BASE}api/v1/settings`, { headers: { Authorization: `Bearer ${tok}` } });
   expect((await mid.json()).portfolio.target_vol).toBe(0.1);
   await page.getByRole("tab", { name: "Paper trading" }).click();
@@ -97,7 +97,7 @@ test("Settings: Portfolio and risk and Paper trading sections save", async ({ pa
   await page.getByLabel("Orders per day").fill("40");
   await page.getByRole("button", { name: "Save paper settings" }).click();
   await expect(page.getByTestId("saved-paper")).toBeVisible();
-  const token = await page.evaluate(() => sessionStorage.getItem("tradeos.token"));
+  const token = await page.evaluate(() => sessionStorage.getItem("yourtradinghelp.token"));
   const r = await page.request.get(`${process.env.E2E_BASE}api/v1/settings`, { headers: { Authorization: `Bearer ${token}` } });
   const j = await r.json();
   expect(j.paper.limits.max_orders_per_day).toBe(40);

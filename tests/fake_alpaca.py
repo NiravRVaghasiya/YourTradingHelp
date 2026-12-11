@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from tradeos.paper.alpaca_paper import TransportTimeout
+from yourtradinghelp.paper.alpaca_paper import TransportTimeout
 
 
 class FakeAlpaca:

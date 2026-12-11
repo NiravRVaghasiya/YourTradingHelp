@@ -10,15 +10,15 @@ from typing import Any, ClassVar
 import pandas as pd
 import pytest
 
-from tradeos.core import clock
-from tradeos.core.config import DataCfg
-from tradeos.data.alpaca import AlpacaAdapter
-from tradeos.data.base import RAW_COLUMNS, AdapterError, DataAdapter
-from tradeos.data.ccxt_adapter import CcxtAdapter
-from tradeos.data.dukascopy import RECORD, DukascopyAdapter
-from tradeos.data.fetch import fetch_symbol
-from tradeos.data.store import Store
-from tradeos.data.synthetic import SyntheticAdapter
+from yourtradinghelp.core import clock
+from yourtradinghelp.core.config import DataCfg
+from yourtradinghelp.data.alpaca import AlpacaAdapter
+from yourtradinghelp.data.base import RAW_COLUMNS, AdapterError, DataAdapter
+from yourtradinghelp.data.ccxt_adapter import CcxtAdapter
+from yourtradinghelp.data.dukascopy import RECORD, DukascopyAdapter
+from yourtradinghelp.data.fetch import fetch_symbol
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.data.synthetic import SyntheticAdapter
 
 NOW = datetime(2022, 3, 18, 22, 0, tzinfo=UTC)
 
@@ -114,7 +114,7 @@ class FakeExchange:
 
 
 def test_ccxt_intraday_bars_flow_through_ingest_with_utc_sessions(tmp_path: Path) -> None:
-    from tradeos.data.ingest import normalize_bars
+    from yourtradinghelp.data.ingest import normalize_bars
 
     raw = CcxtAdapter(FakeExchange()).fetch("BTC-USD", date(2022, 6, 1), date(2022, 6, 1), "5m")
     assert raw["ts"].dt.tz is not None and len(raw) == 288 + 0 or len(raw) > 200

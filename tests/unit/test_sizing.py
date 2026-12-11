@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from tradeos.alerts.rule import alert_reason
-from tradeos.core.config import RiskCfg
-from tradeos.core.schemas import EnsembleSignal, PositionPlan
-from tradeos.risk.sizing import scale_to_gross, size_position
+from yourtradinghelp.alerts.rule import alert_reason
+from yourtradinghelp.core.config import RiskCfg
+from yourtradinghelp.core.schemas import EnsembleSignal, PositionPlan
+from yourtradinghelp.risk.sizing import scale_to_gross, size_position
 
 R = RiskCfg()
 

@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from tradeos.core.config import ConfigError, load_instruments
-from tradeos.profiles.loader import load_profiles
-from tradeos.profiles.model import Profile
+from yourtradinghelp.core.config import ConfigError, load_instruments
+from yourtradinghelp.profiles.loader import load_profiles
+from yourtradinghelp.profiles.model import Profile
 
 ROOT = Path(__file__).resolve().parents[2] / "config"
 

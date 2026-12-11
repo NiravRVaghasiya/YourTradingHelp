@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_trend_bars
-from tradeos.ensemble.combiner import Vote, combine_at, rolling_sharpe, votes_from_signals
-from tradeos.ensemble.regime import detect_regime
+from yourtradinghelp.ensemble.combiner import Vote, combine_at, rolling_sharpe, votes_from_signals
+from yourtradinghelp.ensemble.regime import detect_regime
 
 BARS = make_trend_bars(end=date(2021, 12, 31)).set_index("ts", drop=False)
 AFF = {"TREND_UP": 1.0, "TREND_DOWN": 1.0, "RANGE": 0.2, "HIGH_VOL": 0.5}
@@ -40,8 +40,8 @@ def test_regime_is_causal_and_uses_the_rule_order() -> None:
         assert detect_regime(BARS.iloc[:t]).iloc[-1] == r.iloc[t - 1]  # prefix invariance
     assert (r.iloc[:20] == "RANGE").all()  # no history: nothing triggers
     # HIGH_VOL has priority over trend
-    from tradeos.ensemble.regime import SPECS
-    from tradeos.features.pipeline import FeatureStore
+    from yourtradinghelp.ensemble.regime import SPECS
+    from yourtradinghelp.features.pipeline import FeatureStore
 
     f = FeatureStore(BARS).frame(SPECS)
     rank = f["yz.vol"].rolling(252, min_periods=252).rank(pct=True)
@@ -164,3 +164,5 @@ def test_votes_from_signals_maps_actions() -> None:
     sig = pd.DataFrame({"action": ["BUY", "HOLD", "SELL"], "confidence": [0.5, 0.0, 1.0]})
     v = votes_from_signals("k", sig, AFF)
     assert v.state.tolist() == [1.0, 0.0, -1.0]
+    # a long/flat strategy's SELL is "out of the market": no bearish vote (D168)
+    assert votes_from_signals("k", sig, AFF, long_flat=True).state.tolist() == [1.0, 0.0, 0.0]

@@ -7,16 +7,16 @@ from typing import Any
 
 import pytest
 
-from tradeos.core.config import load_config
-from tradeos.evals import cases as C
-from tradeos.evals.run import ablation, format_matrix, run_matrix
+from yourtradinghelp.core.config import load_config
+from yourtradinghelp.evals import cases as C
+from yourtradinghelp.evals.run import ablation, format_matrix, run_matrix
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
 def rows() -> list[dict[str, Any]]:
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     return run_matrix(cfg, ROOT / "config", None, ["fake"])
 
 
@@ -64,15 +64,14 @@ def test_fallback_row_ran_on_the_local_model_without_template_sections(
 
 
 def test_judge_must_differ_from_the_model_under_test() -> None:
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
+    cfg.llm.aliases["judge"] = ["local/small"]  # the judge is the model under test
     with pytest.raises(ValueError, match="judge"):
-        run_matrix(
-            cfg, ROOT / "config", None, ["local/small"]
-        )  # no judge alias configured: resolves to template
+        run_matrix(cfg, ROOT / "config", None, ["local/small"])
 
 
 def test_ablation_reports_both_arms() -> None:
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     a = ablation(cfg, ROOT / "config", n=12)
     assert set(a) == {"4 agents", "12 agents"}
     assert a["12 agents"]["tokens_per_brief"] > a["4 agents"]["tokens_per_brief"]
@@ -100,7 +99,7 @@ def test_specialists_meet_the_key_factor_target(rows: list[dict[str, Any]]) -> N
 
 
 def test_matrix_across_the_routing_presets() -> None:
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     rows = run_matrix(cfg, ROOT / "config", None, ["presets"])
     names = [r["model"].split(" (")[0] for r in rows]
     assert names == [

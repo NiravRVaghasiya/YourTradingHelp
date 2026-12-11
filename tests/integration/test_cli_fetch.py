@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.cli import app
-from tradeos.data.lock import EngineBusy
-from tradeos.data.store import Store
+from yourtradinghelp.cli import app
+from yourtradinghelp.data.lock import EngineBusy
+from yourtradinghelp.data.store import Store
 
 runner = CliRunner()
 
@@ -16,15 +16,15 @@ runner = CliRunner()
 @pytest.fixture
 def project(tmp_path: Path, project_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     shutil.copytree(project_root / "config", tmp_path / "config")
-    monkeypatch.delenv("TRADEOS_DATA_DIR", raising=False)
+    monkeypatch.delenv("YOURTRADINGHELP_DATA_DIR", raising=False)
     return tmp_path
 
 
 def test_init_and_fetch_synthetic_offline(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(app, ["init", "--config", cfg])
     assert r.exit_code == 0, r.output
-    assert (project / "data" / "tradeos.duckdb").exists()
+    assert (project / "data" / "yourtradinghelp.duckdb").exists()
     r = runner.invoke(
         app, ["fetch", "--symbols", "SPY,BTC-USD", "--source", "synthetic", "--config", cfg]
     )
@@ -45,7 +45,7 @@ def test_init_and_fetch_synthetic_offline(project: Path) -> None:
 
 
 def test_fetch_fails_naming_pid_when_engine_holds_lock(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     with Store.open(project / "data"):
         r = runner.invoke(
             app, ["fetch", "--symbols", "SPY", "--source", "synthetic", "--config", cfg]
@@ -57,6 +57,6 @@ def test_fetch_fails_naming_pid_when_engine_holds_lock(project: Path) -> None:
 
 
 def test_bad_config_is_reported(project: Path) -> None:
-    (project / "config" / "tradeos.yaml").write_text("watchlist: []\n", encoding="utf-8")
-    r = runner.invoke(app, ["init", "--config", str(project / "config" / "tradeos.yaml")])
+    (project / "config" / "yourtradinghelp.yaml").write_text("watchlist: []\n", encoding="utf-8")
+    r = runner.invoke(app, ["init", "--config", str(project / "config" / "yourtradinghelp.yaml")])
     assert r.exit_code == 2

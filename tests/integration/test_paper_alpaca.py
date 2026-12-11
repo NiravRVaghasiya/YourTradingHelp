@@ -10,9 +10,9 @@ import pytest
 
 from tests.fake_alpaca import FakeAlpaca
 from tests.paper_helpers import PID, after, make_engine, make_world, put_plan, sessions
-from tradeos.paper.alpaca_paper import AlpacaPaperBroker
-from tradeos.paper.factory import make_broker
-from tradeos.paper.types import OrderRequest
+from yourtradinghelp.paper.alpaca_paper import AlpacaPaperBroker
+from yourtradinghelp.paper.factory import make_broker
+from yourtradinghelp.paper.types import OrderRequest
 
 KEY, SECRET = "PKTEST000000000000", "fake-secret"
 W = {"SPY": 0.2, "AAPL": 0.1}
@@ -166,7 +166,7 @@ def test_crash_between_send_and_status_adopts_the_order_and_sends_nothing_twice(
     st, eng, fake, c, data_dir = world
     sid = put_plan(st, c[0], W)
     eng.start(after(c[0]))
-    from tradeos.paper import orders as po
+    from yourtradinghelp.paper import orders as po
 
     # the engine wrote the rows and the broker accepted SPY, then the process died before `sent`
     eng.after_scan(PID, sid, after(c[0]))
@@ -184,7 +184,7 @@ def test_a_retry_with_different_parameters_is_an_order_conflict(world) -> None: 
     st, eng, fake, c, _ = world
     sid = put_plan(st, c[0], W)
     eng.start(after(c[0]))
-    from tradeos.paper import orders as po
+    from yourtradinghelp.paper import orders as po
 
     eng.after_scan(PID, sid, after(c[0]))
     coid = po.client_order_id(PID, sid, "AAPL", "buy", "entry", 0)

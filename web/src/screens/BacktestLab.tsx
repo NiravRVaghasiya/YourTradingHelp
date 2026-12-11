@@ -15,6 +15,7 @@ const METRIC_ROWS: [string, string, "pct" | "num"][] = [
   ["max_drawdown", "Max drawdown", "pct"], ["calmar", "Calmar", "num"], ["ann_vol", "Annual volatility", "pct"],
   ["exposure", "Exposure", "pct"], ["win_rate", "Win rate", "pct"], ["profit_factor", "Profit factor", "num"], ["n_trades", "Trades", "num"],
 ];
+const NO_TRADES = new Set(["win_rate", "profit_factor", "n_trades"]); // buy and hold makes no trades
 const fmt = (kind: "pct" | "num", v: number | undefined) => (kind === "pct" ? pct(v, 2) : num(v, 2));
 const TABS = ["Results", "Compare", "Robustness", "Portfolio", "Regime"] as const;
 
@@ -150,8 +151,9 @@ export function BacktestLab() {
               <h2 style={{ marginTop: 0 }}>Metrics</h2>
               <table aria-label="Metrics"><thead><tr><th>Metric</th><th className="num">Strategy</th><th className="num">Buy and hold</th></tr></thead>
                 <tbody>{METRIC_ROWS.map(([k, label, kind]) => (
-                  <tr key={k}><td>{label}</td><td className="num">{fmt(kind, current.metrics[k])}</td><td className="num">{fmt(kind, current.benchmark[k])}</td></tr>
+                  <tr key={k}><td>{label}</td><td className="num">{fmt(kind, current.metrics[k])}</td><td className="num">{NO_TRADES.has(k) ? "—" : fmt(kind, current.benchmark[k])}</td></tr>
                 ))}</tbody></table>
+              <p className="muted">Buy and hold is fully invested; the strategy risks a set share per trade (exposure above), so compare Sharpe, not total return.</p>
             </div>
             <div className="card" style={{ overflow: "auto", maxHeight: 420 }}>
               <h2 style={{ marginTop: 0 }}>Trades ({current.trades.length})</h2>

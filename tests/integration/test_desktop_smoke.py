@@ -21,8 +21,8 @@ from typing import Any
 import pytest
 import yaml
 
-from tradeos.data.store import Store
-from tradeos.engine_main import HandshakeError, pid_alive, read_handshake
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.engine_main import HandshakeError, pid_alive, read_handshake
 
 ROOT = Path(__file__).resolve().parents[2]
 TOKEN = "desktop-token-0123456789abcdef"
@@ -53,7 +53,7 @@ def http(
 def cfg_source(tmp_path: Path) -> Path:
     src = tmp_path / "default-config"
     shutil.copytree(ROOT / "config", src)
-    p = src / "tradeos.yaml"
+    p = src / "yourtradinghelp.yaml"
     doc = yaml.safe_load(p.read_text(encoding="utf-8"))
     doc["data"].update({"primary": "synthetic", "fallback": None})
     p.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
@@ -64,8 +64,8 @@ def start(
     tmp_path: Path, cfg_source: Path, *extra: str
 ) -> tuple[subprocess.Popen[bytes], int, Path]:
     port, data = free_port(), tmp_path / "appdata"
-    env = {**__import__("os").environ, "TRADEOS_DEFAULT_CONFIG": str(cfg_source)}
-    cmd = [sys.executable, "-m", "tradeos.engine_main", "--mode", "desktop", "--port", str(port),
+    env = {**__import__("os").environ, "YOURTRADINGHELP_DEFAULT_CONFIG": str(cfg_source)}
+    cmd = [sys.executable, "-m", "yourtradinghelp.engine_main", "--mode", "desktop", "--port", str(port),
            "--data-dir", str(data), "--no-scheduler", *extra]  # fmt: skip
     assert TOKEN not in " ".join(cmd)  # the token never goes on the command line
     p = subprocess.Popen(
@@ -109,7 +109,9 @@ def test_sidecar_handshake_api_and_shutdown_on_stdin_close(
         code, body = http(port, "/api/v1/status", TOKEN)
         assert code == 200 and body["mode"] == "desktop"
         assert (data / "cli.token").read_text(encoding="utf-8") == TOKEN
-        assert (data / "engine.lock").exists() and (data / "config" / "tradeos.yaml").exists()
+        assert (data / "engine.lock").exists() and (
+            data / "config" / "yourtradinghelp.yaml"
+        ).exists()
         _, keys = http(port, "/api/v1/secrets/status", TOKEN)
         assert (
             "k-123" not in json.dumps(keys)
@@ -167,3 +169,17 @@ def test_handshake_parser_rejects_bad_input() -> None:
                 b'{"token": "0123456789abcdef", "keys": {"FRED_API_KEY": 5}}\n'):  # fmt: skip
         with pytest.raises(HandshakeError):
             read_handshake(io.BytesIO(bad), timeout=1)
+
+
+def test_a_packaged_engine_seeds_its_bundled_config_without_any_variable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Tauri shell passes no config: a PyInstaller build must fall back to `_internal/config`."""
+    from yourtradinghelp.engine_main import bundled_config, seed_config
+
+    assert bundled_config() is None  # from source there is no bundle
+    bundle = tmp_path / "_internal"
+    shutil.copytree(Path(__file__).resolve().parents[2] / "config", bundle / "config")
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    cfg = seed_config(tmp_path / "data", bundled_config())
+    assert cfg == tmp_path / "data" / "config" / "yourtradinghelp.yaml" and cfg.is_file()

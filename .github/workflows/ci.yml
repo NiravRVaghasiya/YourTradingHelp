@@ -1,0 +1,55 @@
+# Tests on every push and pull request. Python pins come from requirements.lock
+# (regenerate: uv pip compile pyproject.toml --extra dev --universal --python-version 3.11 -o requirements.lock).
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.lock }
+      - run: python -m pip install -e ".[dev]" -c requirements.lock
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      # the slow property tests run in the nightly job below
+      - run: pytest -o addopts="" -q -m "not slow"
+
+  python-slow:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.lock }
+      - run: python -m pip install -e ".[dev]" -c requirements.lock
+      - run: pytest -o addopts="" -q -m slow
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run: { working-directory: web }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

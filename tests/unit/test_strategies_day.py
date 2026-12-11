@@ -13,15 +13,15 @@ from hypothesis import strategies as st
 
 from tests.property.harness import numbers_in_reason_are_in_evidence, rows_equal
 from tests.unit.test_resample_htf import make
-from tradeos.backtest.costs import get_cost_model
-from tradeos.backtest.engine import BacktestParams, run_backtest
-from tradeos.core import clock
-from tradeos.core.config import CostsCfg, load_config
-from tradeos.features.base import IndicatorContext
-from tradeos.strategies.base import Strategy, StrategyError, run_strategy
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.backtest.costs import get_cost_model
+from yourtradinghelp.backtest.engine import BacktestParams, run_backtest
+from yourtradinghelp.core import clock
+from yourtradinghelp.core.config import CostsCfg, load_config
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.strategies.base import Strategy, StrategyError, run_strategy
+from yourtradinghelp.strategies.registry import get_strategy
 
-CFG = load_config(Path(__file__).resolve().parents[2] / "config" / "tradeos.yaml")
+CFG = load_config(Path(__file__).resolve().parents[2] / "config" / "yourtradinghelp.yaml")
 EQ = make("xnys", "5m", date(2022, 1, 3), date(2022, 4, 1), symbol="SPY")
 FX = make("fx", "15m", date(2022, 1, 3), date(2022, 3, 31), symbol="EURUSD")
 CASES = {
@@ -103,7 +103,7 @@ def test_state_forgets_its_start(key: str) -> None:
 
 def _tc(key: str) -> pd.DataFrame:
     b, cal, tf = CASES[key]
-    from tradeos.features.registry import get_indicator
+    from yourtradinghelp.features.registry import get_indicator
 
     return get_indicator("time_context").run(b, ctx(cal, tf))
 
@@ -137,7 +137,7 @@ def test_intraday_momentum_holds_only_the_last_half_hour() -> None:
 
 
 def test_session_breakout_buys_only_after_the_asian_range_is_complete() -> None:
-    from tradeos.features.registry import get_indicator
+    from yourtradinghelp.features.registry import get_indicator
 
     b, cal, tf = CASES["session_breakout"]
     hl = get_indicator("session_hl").run(b, ctx(cal, tf))

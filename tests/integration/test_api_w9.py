@@ -13,8 +13,8 @@ import yaml
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from tradeos.api.main import create_app
-from tradeos.cli import app as cli_app
+from yourtradinghelp.api.main import create_app
+from yourtradinghelp.cli import app as cli_app
 
 TOKEN = "t-123"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -38,7 +38,7 @@ def _wait(c: TestClient, job_id: str, timeout: float = 300.0) -> dict[str, Any]:
 def proj(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("w9api")
     shutil.copytree(ROOT / "config", root / "config")
-    cf = str(root / "config" / "tradeos.yaml")
+    cf = str(root / "config" / "yourtradinghelp.yaml")
     r = CliRunner()
     assert r.invoke(cli_app, ["init", "--config", cf]).exit_code == 0
     syms = "SPY,AAPL,NVDA,MSFT"
@@ -55,7 +55,7 @@ def proj(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def _set_paper(root: Path, **paper: Any) -> None:
-    c = root / "config" / "tradeos.yaml"
+    c = root / "config" / "yourtradinghelp.yaml"
     raw = yaml.safe_load(c.read_text(encoding="utf-8"))
     raw["paper"] = {**raw.get("paper", {}), **paper}
     c.write_text(yaml.safe_dump(raw), encoding="utf-8")
@@ -69,7 +69,10 @@ def _set_paper(root: Path, **paper: Any) -> None:
 def client(proj: Path) -> Iterator[TestClient]:
     _set_paper(proj, enabled=False, profiles=[], broker="local")
     app = create_app(
-        proj / "data", proj / "config" / "tradeos.yaml", token=TOKEN, allowed_hosts=["testserver"]
+        proj / "data",
+        proj / "config" / "yourtradinghelp.yaml",
+        token=TOKEN,
+        allowed_hosts=["testserver"],
     )
     with TestClient(app) as c:
         yield c
@@ -86,7 +89,14 @@ def test_portfolio_plan_route(client: TestClient) -> None:
 def test_portfolio_plan_cli(proj: Path) -> None:
     r = CliRunner().invoke(
         cli_app,
-        ["portfolio", "plan", "--profile", PID, "--config", str(proj / "config" / "tradeos.yaml")],
+        [
+            "portfolio",
+            "plan",
+            "--profile",
+            PID,
+            "--config",
+            str(proj / "config" / "yourtradinghelp.yaml"),
+        ],
     )
     assert r.exit_code == 0, r.output
     assert "caps respected: yes" in r.output and "est vol" in r.output
@@ -146,7 +156,10 @@ def test_paper_is_off_by_default(client: TestClient) -> None:
 def test_paper_session_through_the_api(proj: Path) -> None:
     _set_paper(proj, enabled=True, profiles=[PID], broker="local")
     app = create_app(
-        proj / "data", proj / "config" / "tradeos.yaml", token=TOKEN, allowed_hosts=["testserver"]
+        proj / "data",
+        proj / "config" / "yourtradinghelp.yaml",
+        token=TOKEN,
+        allowed_hosts=["testserver"],
     )
     with TestClient(app) as c:
         assert c.get(f"{V1}/paper/status", headers=AUTH).json()["running"] is False
@@ -195,7 +208,10 @@ def test_alpaca_without_keys_builds_no_broker_and_touches_no_network(
     monkeypatch.setattr(socket.socket, "connect", guarded)
     monkeypatch.setattr(urllib.request, "urlopen", boom)
     app = create_app(
-        proj / "data", proj / "config" / "tradeos.yaml", token=TOKEN, allowed_hosts=["testserver"]
+        proj / "data",
+        proj / "config" / "yourtradinghelp.yaml",
+        token=TOKEN,
+        allowed_hosts=["testserver"],
     )
     with TestClient(app) as c:
         j = c.get(f"{V1}/paper/status", headers=AUTH).json()

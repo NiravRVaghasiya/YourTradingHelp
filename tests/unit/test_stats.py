@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from tradeos.backtest.robustness import parse_grid, smoothness, sweep
-from tradeos.backtest.stats import (
+from yourtradinghelp.backtest.robustness import parse_grid, smoothness, sweep
+from yourtradinghelp.backtest.stats import (
     bootstrap_ci,
     deflated_sharpe,
     expected_max_sharpe,
@@ -148,3 +148,28 @@ def test_sweep_flags_a_lucky_spike_and_collects_returns_for_pbo() -> None:
     assert res.spike and res.smoothness < 0.5
     assert res.returns.shape == (400, 25)
     assert res.to_json()["spike"] is True
+
+
+def test_expected_max_sharpe_matches_a_monte_carlo_of_the_best_trial() -> None:
+    """Independent check of the SR0 formula (Bailey and Lopez de Prado): the expected maximum of
+    N standard normal Sharpe estimates, simulated."""
+    rng = np.random.default_rng(0)
+    for n in (10, 100, 1000):
+        simulated = rng.standard_normal((5000, n)).max(axis=1).mean()
+        assert abs(expected_max_sharpe(n, 1.0) / simulated - 1) < 0.03
+
+
+def test_deflated_sharpe_rarely_passes_the_best_of_pure_noise() -> None:
+    """Under the null (every trial is noise) the best trial's DSR is a conservative probability:
+    it clears 0.95 at most about 5% of the time and is centred near 0.5."""
+    rng = np.random.default_rng(1)
+    n, t, sims = 20, 500, 200
+    d = []
+    for _ in range(sims):
+        r = rng.normal(0, 0.01, (t, n))
+        sh = r.mean(axis=0) / r.std(axis=0, ddof=1)
+        best = int(np.argmax(sh))
+        d.append(deflated_sharpe(r[:, best], n, sh))
+    arr = np.array(d)
+    assert (arr > 0.95).mean() <= 0.05
+    assert 0.3 < (arr > 0.5).mean() < 0.7

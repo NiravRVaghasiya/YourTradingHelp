@@ -55,7 +55,7 @@ export interface UiState {
 const LOG_MAX = 200;
 const initialTheme = (): ThemeChoice => {
   try {
-    const t = globalThis.localStorage?.getItem("tradeos.theme");
+    const t = globalThis.localStorage?.getItem("yourtradinghelp.theme");
     return t === "dark" || t === "light" || t === "system" ? t : "system";
   } catch {
     return "system";
@@ -105,7 +105,7 @@ export const useUi = create<UiState>((set) => ({
   setTimeframe: (timeframe) => set({ timeframe }),
   setTheme: (theme) => {
     try {
-      globalThis.localStorage?.setItem("tradeos.theme", theme);
+      globalThis.localStorage?.setItem("yourtradinghelp.theme", theme);
     } catch {
       /* private mode: the choice lasts for this tab */
     }

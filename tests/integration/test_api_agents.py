@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import shutil
-import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -12,12 +11,13 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from tradeos.agents.factory import make_router
-from tradeos.agents.llm.fake import FakeTransport
-from tradeos.api.main import create_app
-from tradeos.cli import app as cli_app
-from tradeos.core.config import LlmCfg
-from tradeos.data.news.collect import collect_news
+from tests.integration.test_api import wait_job
+from yourtradinghelp.agents.factory import make_router
+from yourtradinghelp.agents.llm.fake import FakeTransport
+from yourtradinghelp.api.main import create_app
+from yourtradinghelp.cli import app as cli_app
+from yourtradinghelp.core.config import LlmCfg
+from yourtradinghelp.data.news.collect import collect_news
 
 TOKEN = "t-123"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def client(tmp_path_factory: pytest.TempPathFactory):  # type: ignore[no-untyped-def]
     root = tmp_path_factory.mktemp("apiagents")
     shutil.copytree(ROOT / "config", root / "config")
-    cf = root / "config" / "tradeos.yaml"
+    cf = root / "config" / "yourtradinghelp.yaml"
     cf.write_text(
         cf.read_text(encoding="utf-8")
         .replace("primary: yahoo", "primary: synthetic")
@@ -55,16 +55,6 @@ def client(tmp_path_factory: pytest.TempPathFactory):  # type: ignore[no-untyped
         yield c
 
 
-def wait_job(c: TestClient, jid: str) -> dict[str, Any]:
-    end = time.time() + 180
-    while time.time() < end:
-        j = c.get(f"/api/v1/jobs/{jid}", headers=AUTH).json()
-        if j["status"] != "running":
-            return j  # type: ignore[no-any-return]
-        time.sleep(0.2)
-    raise AssertionError("job did not finish")
-
-
 def test_new_routes_need_the_token(client: TestClient) -> None:
     for path in (
         "/api/v1/briefs?symbol=SPY",
@@ -87,7 +77,7 @@ def test_scan_with_explain_writes_briefs_and_emits_brief_events(client: TestClie
             "/api/v1/scan", json={"symbols": ["SPY", "AAPL"], "explain": True}, headers=AUTH
         )
         assert r.status_code == 202
-        j = wait_job(client, r.json()["job_id"])
+        j = wait_job(client, r.json()["job_id"], 180.0, AUTH)
         assert j["status"] == "done", j
         seen: list[dict[str, Any]] = []
         while not {"job.done", "brief.done"} <= {e["type"] for e in seen}:
@@ -145,7 +135,7 @@ def test_macro_news_agents_and_unknown_inputs(client: TestClient) -> None:
 def test_explain_job_returns_a_brief_with_the_chosen_agents(client: TestClient) -> None:
     r = client.post("/api/v1/explain/SPY", params={"agents": "news,auditor"}, headers=AUTH)
     assert r.status_code == 202
-    j = wait_job(client, r.json()["job_id"])
+    j = wait_job(client, r.json()["job_id"], 180.0, AUTH)
     assert j["status"] == "done", j
     b = client.get(f"/api/v1/briefs/{j['result_ref']}", headers=AUTH).json()
     assert {"analyst", "news", "auditor", "risk", "critic", "brief"} <= set(b["agents_called"])
@@ -189,7 +179,7 @@ def test_llm_read_routes_never_return_key_values(client: TestClient) -> None:
     assert u["monthly_cap"] == 100 and "by_agent" in u
     # a brief through the fake cloud provider records the provider and a cost-free local-priced step
     r = client.post("/api/v1/explain/AAPL", headers=AUTH)
-    j = wait_job(client, r.json()["job_id"])
+    j = wait_job(client, r.json()["job_id"], 180.0, AUTH)
     assert j["status"] == "done", j
     assert (
         client.get(f"/api/v1/briefs/{j['result_ref']}", headers=AUTH).json()["provider"] == "cloud"

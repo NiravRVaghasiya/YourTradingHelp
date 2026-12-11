@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from tradeos.portfolio.allocator import (
+from yourtradinghelp.portfolio.allocator import (
     Candidate,
     PortfolioCfgView,
     allocate,

@@ -7,12 +7,12 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_bars
-from tradeos.core.config import DataCfg, Finality
-from tradeos.data.base import AdapterError, DataAdapter
-from tradeos.data.fetch import adjustment_changed, fetch_symbol, fetch_with_fallback
-from tradeos.data.ingest import IngestError, normalize_bars
-from tradeos.data.store import Store
-from tradeos.data.synthetic import SyntheticAdapter
+from yourtradinghelp.core.config import DataCfg, Finality
+from yourtradinghelp.data.base import AdapterError, DataAdapter
+from yourtradinghelp.data.fetch import adjustment_changed, fetch_symbol, fetch_with_fallback
+from yourtradinghelp.data.ingest import IngestError, normalize_bars
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.data.synthetic import SyntheticAdapter
 
 FIN = Finality()
 

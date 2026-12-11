@@ -151,6 +151,8 @@ function EvalTab() {
   );
 }
 
+const AI_KEY = /^((GEMINI|OPENROUTER|GROQ|OPENAI|ANTHROPIC|MISTRAL)_API_KEY|HF_TOKEN)$/;
+
 function KeysTab() {
   const api = useApi();
   const qc = useQueryClient();
@@ -165,9 +167,10 @@ function KeysTab() {
   });
   return (
     <div className="card">
-      <p className="muted">Shows which keys are set. Values are never shown. Local mode writes `.env`; desktop and hosted mode use the keychain and server environment (Week 5).</p>
-      <table aria-label="Key status"><thead><tr><th>Key</th><th>Status</th></tr></thead>
-        <tbody>{Object.entries(st.data ?? {}).map(([k, v]) => <tr key={k}><td>{k}</td><td><span className={`pill ${v ? "ok" : ""}`}>{v ? "set" : "not set"}</span></td></tr>)}</tbody></table>
+      <p>One AI provider key is all YourTradingHelp needs: it picks a fast and a strong model from that provider's model list. Market data comes from Yahoo with no key. The other keys only turn on extras (news, macro data, alerts, Alpaca paper trading).</p>
+      <p className="muted">Values are never shown. Local mode writes `.env`; desktop mode uses the OS keychain; hosted mode reads the server environment.</p>
+      <table aria-label="Key status"><thead><tr><th>Key</th><th>Needed</th><th>Status</th></tr></thead>
+        <tbody>{Object.entries(st.data ?? {}).sort(([a], [b]) => Number(AI_KEY.test(b)) - Number(AI_KEY.test(a))).map(([k, v]) => <tr key={k}><td>{k}</td><td>{AI_KEY.test(k) ? "one AI key" : "optional"}</td><td><span className={`pill ${v ? "ok" : ""}`}>{v ? "set" : "not set"}</span></td></tr>)}</tbody></table>
       <form className="row" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); set.mutate(); }}>
         <label>Key <select aria-label="Key name" value={name} onChange={(e) => setName(e.target.value)}><option value="">choose</option>{Object.keys(st.data ?? {}).map((k) => <option key={k}>{k}</option>)}</select></label>
         <label>Value <input type="password" autoComplete="off" aria-label="Key value" value={value} onChange={(e) => setValue(e.target.value)} /></label>

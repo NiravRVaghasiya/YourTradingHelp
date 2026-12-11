@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { ApiError, createClient, fillPath, queryString, tokenFromHash } from "../../src/api/client.ts";
 import { backoffMs, ReconnectingSocket } from "../../src/ws/socket.ts";
+import { login, probeSession } from "../../src/api/session.ts";
 import type { EngineEvent, SocketLike } from "../../src/ws/socket.ts";
 
 class FakeSocket implements SocketLike {
@@ -121,4 +122,24 @@ test("client sends the bearer token and a JSON body, and raises ApiError with th
     (e: unknown) => e instanceof ApiError && e.status === 400 && e.detail === "unknown secret name",
   );
   assert.equal((calls[1].init.headers as Record<string, string>)["Content-Type"], "application/json");
+});
+
+test("hosted mode: no bearer, CSRF on writes only; the login form reads the mode from /auth/me", async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const fake = (async (url: string, init: RequestInit = {}) => {
+    calls.push({ url, init });
+    if (url.endsWith("/auth/me")) return new Response(JSON.stringify({ detail: "not signed in" }), { status: 401, headers: { "X-YourTradingHelp-Mode": "hosted" } });
+    if (url.endsWith("/auth/login")) return JSON.parse(String(init.body)).password === "right" ? new Response(JSON.stringify({ csrf: "c1" })) : new Response("{}", { status: 401 });
+    return new Response(JSON.stringify({ job_id: "j1" }), { status: 202 });
+  }) as unknown as typeof fetch;
+  const c = createClient({ baseUrl: "", token: "", csrf: "c1", fetch: fake });
+  await c.get("/api/v1/status");
+  await c.post("/api/v1/scan", { body: { explain: false } });
+  const h = (i: number) => calls[i].init.headers as Record<string, string>;
+  assert.equal(h(0).Authorization, undefined);
+  assert.equal(h(0)["X-YourTradingHelp-CSRF"], undefined);
+  assert.equal(h(1)["X-YourTradingHelp-CSRF"], "c1");
+  assert.deepEqual(await probeSession(fake), { mode: "hosted" });
+  assert.equal(await login("right", "", fake), "c1");
+  await assert.rejects(login("wrong", "", fake), /Wrong password/);
 });

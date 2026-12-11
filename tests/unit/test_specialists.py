@@ -11,12 +11,12 @@ import pytest
 from tests.ctxhelpers import series
 from tests.helpers import make_bars
 from tests.unit.test_agents import EN, make_ctx, make_graph
-from tradeos.agents.grounding import check_output
-from tradeos.agents.market import market_slice
-from tradeos.agents.router import route
-from tradeos.agents.schemas import OUTPUT_MODELS, SpecialistOut
-from tradeos.agents.templates import template_output
-from tradeos.features.base import IndicatorContext
+from yourtradinghelp.agents.grounding import check_output
+from yourtradinghelp.agents.market import market_slice
+from yourtradinghelp.agents.router import route
+from yourtradinghelp.agents.schemas import OUTPUT_MODELS, SpecialistOut
+from yourtradinghelp.agents.templates import template_output
+from yourtradinghelp.features.base import IndicatorContext
 
 MARKETS: dict[str, dict[str, Any]] = {
     "stocks": {

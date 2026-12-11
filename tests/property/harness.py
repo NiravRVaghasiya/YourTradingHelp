@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from tradeos.strategies.base import Strategy, run_strategy
+from yourtradinghelp.strategies.base import Strategy, run_strategy
 
 _NUM = re.compile(r"(?<![A-Za-z_.\d])[+-]?\d+(?:\.\d+)?")
 RTOL = 1e-9

@@ -1,4 +1,4 @@
-"""The static app never serves a file from outside web/dist (docs/TRAVERSAL_CHECK.md).
+"""The static app never serves a file from outside web/dist.
 
 Raw request paths go over a real socket to uvicorn, so nothing normalises them first (the
 Starlette TestClient and httpx collapse `..` before the request leaves the client).
@@ -16,7 +16,7 @@ import pytest
 import uvicorn
 from fastapi import FastAPI
 
-from tradeos.api.static import mount_web
+from yourtradinghelp.api.static import mount_web
 
 INDEX = "<html>app</html>"
 SECRET = "TOP-SECRET-OUTSIDE-DIST"

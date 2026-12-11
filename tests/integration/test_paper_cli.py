@@ -1,4 +1,4 @@
-"""`tradeos paper ...` (spec 8.1): status, start, kill with no engine and with a hung engine."""
+"""`yth paper ...` (spec 8.1): status, start, kill with no engine and with a hung engine."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from tradeos.cli import app
-from tradeos.data.lock import EngineLock
-from tradeos.data.store import Store
-from tradeos.paper.state import kill_flag_path
+from yourtradinghelp.cli import app
+from yourtradinghelp.data.lock import EngineLock
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.paper.state import kill_flag_path
 
 runner = CliRunner()
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def project(tmp_path: Path) -> Iterator[Path]:
     root = tmp_path / "proj"
     shutil.copytree(ROOT / "config", root / "config")
-    c = root / "config" / "tradeos.yaml"
+    c = root / "config" / "yourtradinghelp.yaml"
     raw = yaml.safe_load(c.read_text(encoding="utf-8"))
     raw["paper"] = {
         **raw.get("paper", {}),
@@ -42,7 +42,7 @@ def project(tmp_path: Path) -> Iterator[Path]:
 
 
 def _cfg(root: Path) -> str:
-    return str(root / "config" / "tradeos.yaml")
+    return str(root / "config" / "yourtradinghelp.yaml")
 
 
 def _ledger_with_position(root: Path) -> Path:
@@ -66,7 +66,7 @@ def test_status_reports_the_account_and_limits(project: Path) -> None:
 
 
 def test_start_refuses_when_paper_is_off(project: Path) -> None:
-    c = project / "config" / "tradeos.yaml"
+    c = project / "config" / "yourtradinghelp.yaml"
     raw = yaml.safe_load(c.read_text(encoding="utf-8"))
     raw["paper"]["enabled"] = False
     c.write_text(yaml.safe_dump(raw), encoding="utf-8")
@@ -115,10 +115,10 @@ def test_kill_with_a_hung_engine_writes_the_flag_flattens_and_never_opens_the_da
     monkeypatch.undo()
     # the engine records the kill at its next start, from the flag
     from tests.paper_helpers import PID, make_engine, make_world  # noqa: F401
-    from tradeos.core.config import load_config, load_instruments
-    from tradeos.paper.engine import PaperEngine
-    from tradeos.paper.factory import make_local_broker
-    from tradeos.profiles.loader import load_profiles
+    from yourtradinghelp.core.config import load_config, load_instruments
+    from yourtradinghelp.paper.engine import PaperEngine
+    from yourtradinghelp.paper.factory import make_local_broker
+    from yourtradinghelp.profiles.loader import load_profiles
 
     cfg = load_config(_cfg(project))
     profs = load_profiles(project / "config" / "profiles.yaml")

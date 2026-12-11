@@ -9,15 +9,15 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_bars
-from tradeos.features.base import (
+from yourtradinghelp.features.base import (
     IndicatorContext,
     IndicatorError,
     feature,
     register_indicator,
 )
-from tradeos.features.base import registry as base_registry
-from tradeos.features.pipeline import FeatureStore
-from tradeos.features.registry import get_indicator, list_indicators
+from yourtradinghelp.features.base import registry as base_registry
+from yourtradinghelp.features.pipeline import FeatureStore
+from yourtradinghelp.features.registry import get_indicator, list_indicators
 
 # packs built before Week 6 run the daily-bar contract tests; later packs have their own (test_pack_g.py)
 LEGACY = [c for c in list_indicators() if c.pack in {"core", "pro", "underrated", "community"}]

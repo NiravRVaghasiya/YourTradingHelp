@@ -7,11 +7,11 @@ from datetime import UTC, date, datetime
 import pandas as pd
 import pytest
 
-from tradeos.core.config import Finality
-from tradeos.data.base import AdapterError
-from tradeos.data.ingest import normalize_bars
-from tradeos.data.stooq import StooqAdapter, parse_stooq_csv, to_stooq_symbol
-from tradeos.data.yahoo import YahooAdapter, parse_yfinance_frame, to_yahoo_symbol
+from yourtradinghelp.core.config import Finality
+from yourtradinghelp.data.base import AdapterError
+from yourtradinghelp.data.ingest import normalize_bars
+from yourtradinghelp.data.stooq import StooqAdapter, parse_stooq_csv, to_stooq_symbol
+from yourtradinghelp.data.yahoo import YahooAdapter, parse_yfinance_frame, to_yahoo_symbol
 
 STOOQ_CSV = """Date,Open,High,Low,Close,Volume
 2024-01-02,472.16,473.67,470.49,472.65,123456789
@@ -104,6 +104,8 @@ def test_stooq_parse_and_symbols() -> None:
     assert to_stooq_symbol("BRK-B") == "brk.b.us"
     with pytest.raises(AdapterError):
         to_stooq_symbol("BTC-USD")
+    with pytest.raises(AdapterError, match="bot check"):  # seen live: an HTML page, not "no data"
+        parse_stooq_csv("<!DOCTYPE html><html><noscript>verify your browser</noscript></html>")
 
 
 def test_stooq_fetch_builds_url_and_retries() -> None:

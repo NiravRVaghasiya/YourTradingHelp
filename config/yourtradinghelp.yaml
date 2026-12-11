@@ -1,0 +1,112 @@
+watchlist: [SPY, AAPL, NVDA, MSFT, BTC-USD]     # default list; each profile can override it
+profiles:
+  active: [swing_equity, position_etf]           # others in config/profiles.yaml (§6.9)
+data:
+  primary: yahoo
+  fallback: null
+  use_adjusted: true
+  history_years: 10
+  latency_s: 5               # a bar is visible only when close_ts <= decision_time - latency_s (§6.1)
+  finality_s: { daily_and_4h: 1800, intraday: 60 }   # a row is final only if fetched at or after close_ts + this
+  intraday: { equity: yahoo, fx: dukascopy, crypto: ccxt }   # alpaca optional for US stocks
+  calendars: exchange_calendars
+context:
+  vix: true                # ^VIX, ^VIX3M from Yahoo
+  breadth_universe: watchlist
+  fred: { enabled: false, series: [T10Y2Y, BAMLH0A0HYM2, DTB3], release_lag_days: 1 }
+  cot: { enabled: false }
+  crypto_derivs: { enabled: true, exchange: binance }   # funding, open interest
+  earnings: { source: edgar, fallback: yahoo }
+  eia: { enabled: false }
+sessions:
+  tokyo:      { tz: Asia/Tokyo, open: "09:00", close: "18:00" }
+  london:     { tz: Europe/London, open: "08:00", close: "17:00" }
+  newyork_fx: { tz: America/New_York, open: "08:00", close: "17:00" }
+indicators:
+  packs: [core, pro, underrated, community]   # style and market packs are added by the active profile
+  normalize_default: pct_rank
+  dedupe: true
+  redundancy_threshold: 0.85
+costs: { fee_bps: 10, slippage_bps: 5, fx_bps: 0, slippage_model: fixed }
+backtest:
+  train_window: expanding
+  min_train_bars: 504
+  test_block: 21
+  validation_fraction: 0.6       # used once per (profile, symbol, family) to store split_date (section 6.5)
+  skip_open_bars: 1              # intraday: ignore the noisiest first bar
+  apply_risk_overlay: true       # per-strategy backtests use L6 sizing and the ATR stop (section 6.5)
+  reenter_after_stop: false      # false = stop-out lockout until the state resets (section 6.5)
+  allow_short: false             # per-profile override in profiles.yaml
+  risk_free: zero                # zero | fred_dtb3
+  stats: { bootstrap_n: 2000, block: 20, pbo_blocks: 16, dsr_min: 0.95, pbo_max: 0.5 }
+ensemble: { method: perf_weighted, theta: 0.25, tau: 0.5, perf_lookback: 126, group_corr: 0.7, group_cap: 0.25 }
+regime: { method: rules, hmm: { states: 4, refit_every: 63, switch_prob: 0.6, confirm_bars: 2 } }   # rules | hmm | both
+risk: { risk_per_trade: 0.01, k_stop: 2, k_target: 3, max_position_pct: 0.20, high_vol_scale: 0.5, min_plan_confidence: 0.3 }   # gross limit lives in portfolio.max_gross
+shorts: { borrow_bps_annual: 50, min_dollar_volume: 20000000, min_price: 5, hard_to_borrow: [] }
+portfolio:
+  allocation: risk_parity        # equal | inverse_vol | risk_parity
+  target_vol: 0.12
+  max_cluster_weight: 0.40
+  max_sector_weight: 0.35
+  cluster_corr: 0.7
+  max_gross: 1.0
+  max_net: 1.0
+  rebalance_threshold: 0.02
+  allow_vol_target_leverage: false
+pairs: { lookback: 60, hedge: ols, coint_p: 0.05, half_life: [3, 60], candidates: [] }   # e.g. [[KO, PEP], [EWA, EWC]]
+forecast: { chronos: { enabled: false, model: amazon/chronos-bolt-small, horizon: 5 } }
+paper:
+  enabled: false
+  broker: local                  # local | alpaca_paper
+  profiles: []
+  limits: { max_orders_per_day: 50, max_daily_loss: 0.03, max_open_positions: 15, max_broker_errors: 3 }
+  order_type: market_on_open
+llm:
+  backend: native                 # native | litellm (optional extra)
+  local_only: false               # true = block every cloud provider
+  allowed_providers: []           # empty = any configured provider
+  providers:                      # add from presets in Settings, or by hand
+    - { id: gemini, preset: gemini }                         # key: GEMINI_API_KEY
+    - { id: groq, preset: groq }                             # key: GROQ_API_KEY
+    - { id: openrouter, preset: openrouter }                 # key: OPENROUTER_API_KEY
+    - { id: local, preset: ollama }                          # http://localhost:11434, no key
+    - { id: my_box, preset: custom_openai, base_url: "http://192.168.1.20:8001/v1", key_env: null }
+  aliases:                        # ordered fallback chains; model IDs are examples — use "List models" in Settings
+    fast:   ["gemini/<flash-lite id>", "groq/<small open model>", "openrouter/<free model>", "local/<small model>"]
+    strong: ["gemini/<flash id>", "groq/<large open model>", "local/<larger model>"]
+    judge:  ["openrouter/<a different strong model>"]
+  agents:                         # per-agent overrides (alias or provider/model)
+    critic: strong
+    brief: strong
+  limits:                         # per provider; check current free-tier limits
+    gemini: { rpm: 15, rpd: 1000 }
+    groq: { rpm: 30 }
+  budget: { monthly_cap: 100, currency: PLN, usd_rate: 4.0, on_cap: local_then_template }
+  timeouts: { request_s: 30 }
+  circuit_breaker: { failures: 5, window_s: 120, cooldown_s: 600 }
+  temperature: 0
+  router: rules                   # rules | llm (Orchestrator)
+  enabled_agents: [orchestrator, analyst, risk, critic, brief, news, macro, auditor,
+                   stocks, fx, crypto, commodities]
+  max_briefs_per_scan: 10
+  max_briefs_per_day: 60
+  profile_brief_share: equal      # equal | {profile_id: share}; stops a fast intraday profile using the whole daily cap
+news:
+  sources: [rss, gdelt]                   # + finnhub (optional key)
+  window: { equity: 7d, etf_index: 7d, fx: 48h, crypto: 48h, commodity: 7d }
+  max_items_per_brief: 15
+xtb: { column_map: {} }          # map your export's column names; check against a real export
+alerts:
+  telegram: { enabled: false }
+  slack: { enabled: false }
+  email: { enabled: false }
+schedule: { scan_time: null, scan_delay_min: 30, timezone: "Europe/Warsaw" }   # null: every daily profile scans at close_ts + scan_delay_min. A value such as "22:30" is an optional override, read in `timezone` and converted to a UTC instant per day.
+app:
+  mode: local                 # local | desktop | hosted
+  host: 127.0.0.1
+  port: 8000
+  open_browser: true
+  auth: { totp: false, session_hours: 12, max_login_attempts: 5 }   # hosted only
+  cors_origins: []            # also the WebSocket Origin allowlist; hosted: your domain; empty = the mode's default (section 8.4)
+  backups: { daily: true, keep: 7 }
+  desktop: { keep_running_in_tray: true, start_at_login: false, native_notifications: true }

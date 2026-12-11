@@ -5,16 +5,16 @@ import path from "node:path";
 const repo = path.resolve(import.meta.dirname, "..", "..");
 const exe = process.platform === "win32" ? "Scripts" : "bin";
 const python = process.env.E2E_PYTHON ?? path.join(repo, ".venv", exe, process.platform === "win32" ? "python.exe" : "python");
-const tradeos = path.join(repo, ".venv", exe, process.platform === "win32" ? "tradeos.exe" : "tradeos");
+const yourtradinghelp = path.join(repo, ".venv", exe, process.platform === "win32" ? "yth.exe" : "yth");
 const PORT = process.env.E2E_PORT ?? "8765";
 
-/** Build the demo sandbox (copy of config, synthetic data, demo provider), start `tradeos ui` on it, read its token. */
+/** Build the demo sandbox (copy of config, synthetic data, demo provider), start `yth ui` on it, read its token. */
 export default async function setup(): Promise<() => Promise<void>> {
   if (!existsSync(path.join(repo, "web", "dist", "index.html"))) throw new Error("run `npm run build` first: web/dist is missing");
   const root = path.join(repo, ".e2e");
   execFileSync(python, [path.join(repo, "scripts", "make_e2e_env.py"), root], { cwd: repo, stdio: "ignore", timeout: 300_000 });
-  const child: ChildProcess = spawn(tradeos, ["ui", "--no-open", "--no-scheduler", "--port", PORT, "--config", path.join(root, "config", "tradeos.yaml")], {
-    cwd: repo, env: { ...process.env, TRADEOS_DATA_DIR: path.join(root, "data") }, stdio: ["ignore", "pipe", "pipe"],
+  const child: ChildProcess = spawn(yourtradinghelp, ["ui", "--no-open", "--no-scheduler", "--port", PORT, "--config", path.join(root, "config", "yourtradinghelp.yaml")], {
+    cwd: repo, env: { ...process.env, YOURTRADINGHELP_DATA_DIR: path.join(root, "data") }, stdio: ["ignore", "pipe", "pipe"],
   });
   const url = await new Promise<string>((resolve, reject) => {
     let buf = "";

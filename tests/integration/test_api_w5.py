@@ -10,8 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from tradeos.api.main import create_app
-from tradeos.cli import app as cli_app
+from yourtradinghelp.api.main import create_app
+from yourtradinghelp.cli import app as cli_app
 
 TOKEN = "t-123"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -26,7 +26,7 @@ CSV = (
 @pytest.fixture()
 def client(tmp_path: Path):  # type: ignore[no-untyped-def]
     shutil.copytree(ROOT / "config", tmp_path / "config")
-    cf = tmp_path / "config" / "tradeos.yaml"
+    cf = tmp_path / "config" / "yourtradinghelp.yaml"
     assert CliRunner().invoke(cli_app, ["init", "--config", str(cf)]).exit_code == 0
     app = create_app(tmp_path / "data", cf, token=TOKEN, allowed_hosts=["testserver"])
     with TestClient(app) as c:

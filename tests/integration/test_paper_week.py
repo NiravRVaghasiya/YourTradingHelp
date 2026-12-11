@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 
 from tests.paper_helpers import PID, make_engine, make_world
-from tradeos.paper import tracking
-from tradeos.paper.simulate import simulate_week
+from yourtradinghelp.paper import tracking
+from yourtradinghelp.paper.simulate import simulate_week
 
 
 @pytest.fixture(scope="module")

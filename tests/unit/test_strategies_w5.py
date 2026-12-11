@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_trend_bars
-from tradeos.features.base import IndicatorContext
-from tradeos.strategies.base import StrategyError, run_strategy
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.features.base import IndicatorContext
+from yourtradinghelp.strategies.base import StrategyError, run_strategy
+from yourtradinghelp.strategies.registry import get_strategy
 
 TREND = make_trend_bars().set_index("ts", drop=False)
 

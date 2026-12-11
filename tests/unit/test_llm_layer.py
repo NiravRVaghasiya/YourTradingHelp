@@ -9,18 +9,23 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
-from tradeos.agents.llm.fake import FakeTransport, Faults, oracle_handler
-from tradeos.agents.llm.protocols.anthropic import AnthropicAdapter
-from tradeos.agents.llm.protocols.azure import AzureAdapter
-from tradeos.agents.llm.protocols.bedrock import BedrockAdapter
-from tradeos.agents.llm.protocols.gemini import GeminiAdapter
-from tradeos.agents.llm.protocols.openai import OpenAIAdapter
-from tradeos.agents.llm.registry import ProviderRegistry, load_presets, search_presets
-from tradeos.agents.llm.routing import LLMRouter, TokenBucket
-from tradeos.agents.llm.structured import structured_call
-from tradeos.agents.llm.types import Capabilities, LLMError, LLMRequest
-from tradeos.agents.llm.usage import UsageTracker
-from tradeos.core.config import LlmCfg
+from yourtradinghelp.agents.llm.fake import FakeTransport, Faults, oracle_handler
+from yourtradinghelp.agents.llm.protocols.anthropic import AnthropicAdapter
+from yourtradinghelp.agents.llm.protocols.azure import AzureAdapter
+from yourtradinghelp.agents.llm.protocols.bedrock import BedrockAdapter
+from yourtradinghelp.agents.llm.protocols.gemini import GeminiAdapter
+from yourtradinghelp.agents.llm.protocols.openai import OpenAIAdapter
+from yourtradinghelp.agents.llm.registry import (
+    UNKNOWN_PRICE,
+    ProviderRegistry,
+    load_presets,
+    search_presets,
+)
+from yourtradinghelp.agents.llm.routing import LLMRouter, TokenBucket
+from yourtradinghelp.agents.llm.structured import structured_call
+from yourtradinghelp.agents.llm.types import Capabilities, LLMError, LLMRequest
+from yourtradinghelp.agents.llm.usage import UsageTracker
+from yourtradinghelp.core.config import LlmCfg
 
 PRESETS = load_presets(Path(__file__).resolve().parents[2] / "config" / "llm_providers.yaml")
 
@@ -279,11 +284,11 @@ def test_first_available_provider_is_used() -> None:
     r, t, _ = router_of(cfg_of())
     out, step = ping(r)
     assert out == Ping(ok=True) and step.provider_id == "gemini" and step.status == "ok"
-    assert (
-        step.model_requested == "flash"
-        and step.structured_mode == "json_schema"
-        and step.cost == 0.0
-    )
+    assert step.model_requested == "flash" and step.structured_mode == "json_schema"
+    # no price is known for this cloud model: the cap counts it at UNKNOWN_PRICE, never at 0
+    pin, pout = UNKNOWN_PRICE
+    assert step.cost == pytest.approx((step.input_tokens * pin + step.output_tokens * pout) / 1e6)
+    assert step.cost > 0
 
 
 def test_fallback_across_providers_on_429_5xx_and_timeout() -> None:

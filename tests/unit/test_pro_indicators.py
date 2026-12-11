@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 
 from tests.helpers import make_bars
-from tradeos.features.base import IndicatorContext, IndicatorError
-from tradeos.features.registry import get_indicator
+from yourtradinghelp.features.base import IndicatorContext, IndicatorError
+from yourtradinghelp.features.registry import get_indicator
 
 END = pd.Timestamp("2022-06-30").date()
 BARS = make_bars(end=END).set_index("ts", drop=False)

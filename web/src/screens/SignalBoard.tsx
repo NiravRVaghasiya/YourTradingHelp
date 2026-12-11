@@ -89,7 +89,7 @@ export function SignalBoard() {
                 <td><span className="bar" aria-hidden="true"><i style={{ width: `${Math.round(s.confidence * 100)}%` }} /></span> {pct(s.confidence, 0)}</td>
                 <td>{s.regime}</td>
                 <td className="num">{agr ? `${agr[0]}/${agr[1]}` : "n/a"}</td>
-                <td>{s.changed ? <span className="pill warn">{s.previous_action} → {s.action}</span> : <span className="muted">unchanged</span>}</td>
+                <td>{s.changed ? <span className="pill warn">{s.previous_action} → {s.action}</span> : <span className="muted">{s.previous_action == null ? "new" : "unchanged"}</span>}</td>
               </tr>
             ))}
           </tbody>

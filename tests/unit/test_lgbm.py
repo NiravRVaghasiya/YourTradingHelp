@@ -10,22 +10,22 @@ import pandas as pd
 import pytest
 
 from tests.helpers import LATE, make_trend_bars
-from tradeos.backtest.costs import EquityCosts
-from tradeos.backtest.engine import BacktestParams
-from tradeos.backtest.walkforward import run_walkforward
-from tradeos.core.config import Finality
-from tradeos.data.ingest import normalize_bars
-from tradeos.data.synthetic import SyntheticAdapter
-from tradeos.features.pipeline import FeatureStore
-from tradeos.strategies.base import check_output
-from tradeos.strategies.ml.lgbm_direction import (
+from yourtradinghelp.backtest.costs import EquityCosts
+from yourtradinghelp.backtest.engine import BacktestParams
+from yourtradinghelp.backtest.walkforward import run_walkforward
+from yourtradinghelp.core.config import Finality
+from yourtradinghelp.data.ingest import normalize_bars
+from yourtradinghelp.data.synthetic import SyntheticAdapter
+from yourtradinghelp.features.pipeline import FeatureStore
+from yourtradinghelp.strategies.base import check_output
+from yourtradinghelp.strategies.ml.lgbm_direction import (
     HYPERPARAMS,
     LgbmDirection,
     auc_score,
     oos_auc,
     run_ablation,
 )
-from tradeos.strategies.registry import get_strategy
+from yourtradinghelp.strategies.registry import get_strategy
 
 COSTS, PARAMS = EquityCosts(10, 5), BacktestParams()
 

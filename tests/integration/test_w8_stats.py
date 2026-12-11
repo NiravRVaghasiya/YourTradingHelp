@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tradeos.agents.audit import judge_checks, neighbour_ratio
-from tradeos.backtest.leaderboard import compute_stat_checks
-from tradeos.cli import app
-from tradeos.core.config import StatsCfg, load_config
-from tradeos.data.store import Store
+from yourtradinghelp.agents.audit import judge_checks, neighbour_ratio
+from yourtradinghelp.backtest.leaderboard import compute_stat_checks
+from yourtradinghelp.cli import app
+from yourtradinghelp.core.config import StatsCfg, load_config
+from yourtradinghelp.data.store import Store
 
 runner = CliRunner()
 KEYS = [
@@ -28,8 +28,8 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     root = tmp_path_factory.mktemp("w8")
     shutil.copytree(Path(__file__).resolve().parents[2] / "config", root / "config")
     mp = pytest.MonkeyPatch()
-    mp.delenv("TRADEOS_DATA_DIR", raising=False)
-    cfg = str(root / "config" / "tradeos.yaml")
+    mp.delenv("YOURTRADINGHELP_DATA_DIR", raising=False)
+    cfg = str(root / "config" / "yourtradinghelp.yaml")
     assert runner.invoke(app, ["init", "--config", cfg]).exit_code == 0
     r = runner.invoke(app, ["fetch", "--symbols", "SPY", "--source", "synthetic", "--config", cfg])
     assert r.exit_code == 0, r.output
@@ -43,7 +43,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
 
 
 def test_stat_checks_for_every_oos_run_with_pbo_over_twelve_configurations(project: Path) -> None:
-    cfg = load_config(project / "config" / "tradeos.yaml")
+    cfg = load_config(project / "config" / "yourtradinghelp.yaml")
     with Store.open(project / "data") as st:
         checks = compute_stat_checks(
             st, "swing_equity", "SPY", 252, StatsCfg(bootstrap_n=300), persist=True
@@ -62,7 +62,7 @@ def test_stat_checks_for_every_oos_run_with_pbo_over_twelve_configurations(proje
 
 
 def test_grid_sweep_writes_a_heatmap_that_the_auditor_reads(project: Path) -> None:
-    cfg = str(project / "config" / "tradeos.yaml")
+    cfg = str(project / "config" / "yourtradinghelp.yaml")
     r = runner.invoke(
         app, ["backtest", "SPY", "--strategy", "sma_cross@20_50", "--profile", "swing_equity",
               "--grid", "fast=10:30:10,slow=40:60:10", "--config", cfg],

@@ -12,9 +12,9 @@ import pytest
 from typer.testing import CliRunner
 
 from tests.unit.test_agents import make_signal
-from tradeos.agents.audit import judge_checks
-from tradeos.agents.llm.types import HttpResponse
-from tradeos.alerts.dispatcher import (
+from yourtradinghelp.agents.audit import judge_checks
+from yourtradinghelp.agents.llm.types import HttpResponse
+from yourtradinghelp.alerts.dispatcher import (
     CaptureChannel,
     Dispatcher,
     EmailChannel,
@@ -24,21 +24,21 @@ from tradeos.alerts.dispatcher import (
     format_alert,
     plain,
 )
-from tradeos.cli import app as cli_app
-from tradeos.core.config import load_config
-from tradeos.core.ids import scan_id
-from tradeos.data.news.base import clean_text
-from tradeos.data.news.collect import attach_moves, collect_news, news_for, parse_window
-from tradeos.data.news.dedupe import dedupe
-from tradeos.data.news.finnhub import fetch_finnhub, parse_finnhub
-from tradeos.data.news.gdelt import parse_gdelt
-from tradeos.data.news.rss import parse_rss
-from tradeos.data.news.synthetic import synthetic_news
-from tradeos.data.sentiment.daily import daily_sentiment
-from tradeos.data.sentiment.finbert import FinBertScorer, LexiconScorer
-from tradeos.data.store import Store
-from tradeos.profiles.loader import load_profiles
-from tradeos.scheduler import Scheduler, due
+from yourtradinghelp.cli import app as cli_app
+from yourtradinghelp.core.config import load_config
+from yourtradinghelp.core.ids import scan_id
+from yourtradinghelp.data.news.base import clean_text
+from yourtradinghelp.data.news.collect import attach_moves, collect_news, news_for, parse_window
+from yourtradinghelp.data.news.dedupe import dedupe
+from yourtradinghelp.data.news.finnhub import fetch_finnhub, parse_finnhub
+from yourtradinghelp.data.news.gdelt import parse_gdelt
+from yourtradinghelp.data.news.rss import parse_rss
+from yourtradinghelp.data.news.synthetic import synthetic_news
+from yourtradinghelp.data.sentiment.daily import daily_sentiment
+from yourtradinghelp.data.sentiment.finbert import FinBertScorer, LexiconScorer
+from yourtradinghelp.data.store import Store
+from yourtradinghelp.profiles.loader import load_profiles
+from yourtradinghelp.scheduler import Scheduler, due
 
 ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2024, 3, 6, 23, 0, tzinfo=UTC)
@@ -63,7 +63,7 @@ def test_alert_format_follows_the_spec() -> None:
     es = make_signal("BUY", 0.64)
     t = format_alert(es, {"headline": "NVDA: BUY signal, confidence 0.64"}, grounded=True)
     lines = t.splitlines()
-    assert lines[0] == "[TradeOS] NVDA → BUY (conf 0.64, regime TREND_UP)"
+    assert lines[0] == "[YourTradingHelp] NVDA → BUY (conf 0.64, regime TREND_UP)"
     assert lines[1].startswith("2/3 strategies agree · stop 95.00 · target 110.00 · size 9.5%")
     assert lines[2].startswith("Why: SMA20 100.50 above SMA50 97.20")
     assert (
@@ -138,13 +138,13 @@ def test_telegram_slack_email_payloads_and_secret_handling() -> None:
             sent.append(("msg", m["To"], m["Subject"], m.get_content_type()))
 
     EmailChannel("smtp.test", 587, "u", "pw", "me@x.test", FakeSMTP).send(
-        "[TradeOS] NVDA → BUY\nbody"
+        "[YourTradingHelp] NVDA → BUY\nbody"
     )
     assert sent == [
         ("connect", "smtp.test", 587),
         "tls",
         ("login", "u"),
-        ("msg", "me@x.test", "[TradeOS] NVDA → BUY", "text/plain"),
+        ("msg", "me@x.test", "[YourTradingHelp] NVDA → BUY", "text/plain"),
     ]
 
 
@@ -320,7 +320,7 @@ def test_boundaries_and_not_computed() -> None:
 
 # ---- scheduler -----------------------------------------------------------------------------------------------
 def test_due_catches_up_once_and_never_repeats(tmp_path: Path) -> None:
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     prof = load_profiles(ROOT / "config" / "profiles.yaml")["swing_equity"]
     with Store.open(tmp_path) as st:
         close = due(prof, cfg, datetime(2024, 3, 6, 21, 40, tzinfo=UTC), st)
@@ -343,10 +343,14 @@ def test_due_catches_up_once_and_never_repeats(tmp_path: Path) -> None:
         assert due(prof, cfg, datetime(2024, 3, 9, 12, 0, tzinfo=UTC), st) == datetime(
             2024, 3, 8, 21, 0, tzinfo=UTC
         )  # weekend: Friday's bar
+        s.tick(datetime(2024, 3, 9, 12, 0, tzinfo=UTC))
+        assert len(s._started) == 2  # Wednesday's and Friday's bars
+        s.tick(datetime(2024, 3, 30, 12, 0, tzinfo=UTC))  # weeks later: old ids are dropped
+        assert scan_id(prof.id, close) not in s._started
 
 
 def test_a_failing_profile_does_not_stop_the_tick(tmp_path: Path) -> None:
-    cfg = load_config(ROOT / "config" / "tradeos.yaml")
+    cfg = load_config(ROOT / "config" / "yourtradinghelp.yaml")
     profs = load_profiles(ROOT / "config" / "profiles.yaml")
     calls: list[str] = []
 
@@ -371,7 +375,7 @@ def test_a_failing_profile_does_not_stop_the_tick(tmp_path: Path) -> None:
 def cli_project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("cliw3")
     shutil.copytree(ROOT / "config", root / "config")
-    cf = root / "config" / "tradeos.yaml"
+    cf = root / "config" / "yourtradinghelp.yaml"
     cf.write_text(
         cf.read_text(encoding="utf-8")
         .replace("primary: yahoo", "primary: synthetic")
@@ -391,7 +395,7 @@ def cli_project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_cli_scan_explain_explain_and_llm_commands(cli_project: Path) -> None:
-    cf = str(cli_project / "config" / "tradeos.yaml")
+    cf = str(cli_project / "config" / "yourtradinghelp.yaml")
     r = CliRunner()
     out = r.invoke(
         cli_app,

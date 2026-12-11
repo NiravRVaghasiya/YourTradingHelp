@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 
 from tests.paper_helpers import PID, SYMS, after, make_engine, make_world, put_plan, sessions
-from tradeos.backtest.costs import get_cost_model
-from tradeos.paper import orders as po
-from tradeos.paper.state import kill_flag_path, read_kill_flag
-from tradeos.paper.types import BrokerError, PaperGuardError
+from yourtradinghelp.backtest.costs import get_cost_model
+from yourtradinghelp.paper import orders as po
+from yourtradinghelp.paper.state import kill_flag_path, read_kill_flag
+from yourtradinghelp.paper.types import BrokerError, PaperGuardError
 
 W = {"SPY": 0.2, "AAPL": 0.1}
 
@@ -163,7 +163,7 @@ def test_reset_is_refused_when_the_account_is_not_flat(world) -> None:  # type: 
     eng = make_engine(st, cfg, profiles, inst, data_dir)
     eng.start(after(c[0]))
     eng.state.trip("manual", [PID])
-    from tradeos.paper.types import OrderRequest
+    from yourtradinghelp.paper.types import OrderRequest
 
     eng.broker.submit_order(OrderRequest("tdos-x", "SPY", "buy", 1.0, not_before=c[0]))
     eng.broker.process(after(c[1]))
@@ -229,7 +229,7 @@ def test_stale_data_needs_two_overdue_closes_and_ignores_weekends(world) -> None
     c = sessions(st, 3)
     assert not eng.data_stale(p, after(c[-1]))  # everything is in
     # two sessions pass with no bars: stale
-    from tradeos.core import clock
+    from yourtradinghelp.core import clock
 
     d = c[-1].date()
     future = [x for x in clock.session_dates("xnys", d + timedelta(days=1), d + timedelta(days=12))]
@@ -277,7 +277,7 @@ def test_a_crash_during_the_flatten_cannot_resume_trading(world) -> None:  # typ
 def test_kill_flag_written_by_the_cli_is_taken_at_the_next_start(world) -> None:  # type: ignore[no-untyped-def]
     st, cfg, profiles, inst, data_dir = world
     c = sessions(st, 3)
-    from tradeos.paper.state import write_kill_flag
+    from yourtradinghelp.paper.state import write_kill_flag
 
     write_kill_flag(data_dir, "from the CLI", "local")
     eng = make_engine(st, cfg, profiles, inst, data_dir)

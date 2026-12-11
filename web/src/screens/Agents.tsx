@@ -59,12 +59,13 @@ export function Agents() {
                 <span className={`pill ${brief.data.grounded ? "ok" : "warn"}`} data-testid="grounding">{brief.data.grounded ? "Grounded" : "Not grounded"} ({num(b.grounding_score)})</span>
                 <span className="pill">Critic: {brief.data.critic_verdict}</span>
                 <span className="pill">Evidence: {brief.data.evidence_quality}</span>
-                <span className="pill">Provider: {brief.data.provider}</span>
+                <span className="pill">Provider: {brief.data.provider === "demo" ? "built-in (no AI key)" : brief.data.provider}</span>
                 {brief.data.budget_limited && <span className="pill warn">budget limited</span>}
               </div>
               <p>{b.summary}</p>
-              <h2>Bull case</h2><p>{b.bull_case}</p>
-              <h2>Bear case</h2><p>{b.bear_case}</p>
+              {/* bull_case / bear_case are the case for and against the signal's action (D168) */}
+              <h2>Case for the signal</h2><p>{b.bull_case}</p>
+              <h2>Case against</h2><p>{b.bear_case}</p>
               <h2>Macro backdrop</h2><p>{b.macro_backdrop}</p>
               <h2>News</h2><p>{b.news_summary}</p>
               <h2>What would change my mind</h2><p>{b.what_would_change_my_mind}</p>

@@ -1,7 +1,7 @@
 """Smoke test of the PyInstaller-built sidecar (spec 11.6): handshake, /health, 401, clean exit.
 
-    python deploy/smoke_frozen.py            # dist/tradeos-engine/tradeos-engine.exe
-    python deploy/smoke_frozen.py --source   # the same checks on `python -m tradeos.engine_main`
+    python deploy/smoke_frozen.py            # dist/yourtradinghelp-engine/yourtradinghelp-engine.exe
+    python deploy/smoke_frozen.py --source   # the same checks on `python -m yourtradinghelp.engine_main`
 
 stderr goes to a file, never an undrained pipe: on Windows a full pipe blocks the engine's next
 write (asyncio logs a ConnectionResetError per closed client socket) and it then never exits.
@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXE = ROOT / "dist" / "tradeos-engine" / "tradeos-engine.exe"
+EXE = ROOT / "dist" / "yourtradinghelp-engine" / "yourtradinghelp-engine.exe"
 TOKEN = "desktop-token-0123456789abcdef"
 
 
@@ -49,8 +49,13 @@ def main() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    env = {**os.environ, "TRADEOS_DEFAULT_CONFIG": str(cfg)}
-    prog = [sys.executable, "-m", "tradeos.engine_main"] if "--source" in sys.argv else [str(EXE)]
+    source = "--source" in sys.argv
+    # the frozen engine is started exactly as the Tauri shell starts it: no config variable, so it
+    # must find its bundled config; only a source run needs to be told where the config is
+    env = {k: v for k, v in os.environ.items() if k != "YOURTRADINGHELP_DEFAULT_CONFIG"}
+    if source:
+        env["YOURTRADINGHELP_DEFAULT_CONFIG"] = str(cfg)
+    prog = [sys.executable, "-m", "yourtradinghelp.engine_main"] if source else [str(EXE)]
     if os.environ.get("SMOKE_DIAG"):  # a wrapper script taking <log> then the engine args
         prog = [sys.executable, os.environ["SMOKE_DIAG"], str(tmp / "diag.log")]
     err_path = tmp / "engine.stderr.log"
@@ -106,7 +111,7 @@ def main() -> int:
     err.close()
     lock_free = True
     try:
-        from tradeos.data.store import Store
+        from yourtradinghelp.data.store import Store
 
         with Store.open(tmp / "data"):
             pass
